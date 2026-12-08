@@ -71,15 +71,22 @@
     }
   })();
 
-  /* ---------- vídeo de fundo do hero: só em tela larga e sem economia de dados ---------- */
+  /* ---------- vídeo de fundo do hero ----------
+     No computador carrega a versão larga; no celular, a versão quadrada e leve,
+     só depois que a página terminou de carregar. Não carrega com economia de dados
+     nem com "reduzir movimento" ligado. */
   (function () {
     var v = $("#hero-video");
     var economia = navigator.connection && navigator.connection.saveData;
-    if (!v || !largo() || reduz || economia) return;
-    v.src = v.dataset.src;
-    v.muted = true;
-    var p = v.play();
-    if (p && p.catch) p.catch(function () {});
+    if (!v || reduz || economia) return;
+    function tocar() {
+      v.src = largo() ? v.dataset.src : (v.dataset.srcCelular || v.dataset.src);
+      v.muted = true;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+    if (largo() || document.readyState === "complete") tocar();
+    else window.addEventListener("load", tocar, { once: true });
   })();
 
   /* ---------- antes e depois ---------- */
