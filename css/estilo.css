@@ -45,7 +45,7 @@ p, h1, h2, h3 { margin: 0; }
 /* ---------- fundo ---------- */
 .fundo-grade, .fundo-vinheta, #feixes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 .fundo-grade { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 64px 64px; }
-.fundo-vinheta { background: radial-gradient(ellipse at 50% 0%, transparent 0%, oklch(0.15 0.012 45 / 0.5) 55%, oklch(0.15 0.012 45 / 0.97) 100%); }
+.fundo-vinheta { background: radial-gradient(ellipse at 50% 0%, transparent 0%, oklch(0.15 0.012 45 / 0.25) 60%, oklch(0.15 0.012 45 / 0.7) 100%); }
 #feixes { width: 100%; height: 100%; filter: blur(14px); }
 .pagina { position: relative; z-index: 1; overflow-x: clip; }
 .secao-portfolio { overflow-x: clip; }
@@ -312,7 +312,6 @@ details[open] > summary .mais { transform: rotate(45deg); }
   .hero-midia::after { background: linear-gradient(180deg, oklch(0.15 0.012 45 / 0.1) 0%, oklch(0.15 0.012 45 / 0.35) 45%, oklch(0.15 0.012 45 / 0.85) 78%, var(--bg) 100%); }
   .hero-midia img, .hero-midia video { object-position: center; }
   .hero-in { padding-top: 200px; }
-  .hero-feixes { filter: blur(14px); -webkit-mask-image: linear-gradient(180deg, transparent 150px, #000 320px, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, transparent 150px, #000 320px, #000 82%, transparent 100%); }
   .hero h1 { text-shadow: 0 2px 18px oklch(0.15 0.012 45 / 0.9); }
   .marcas-grupo { gap: 44px; padding-right: 44px; }
   .marcas img { height: calc(var(--h, 26px) * 0.85); }

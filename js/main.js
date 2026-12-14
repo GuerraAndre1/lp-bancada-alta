@@ -179,8 +179,8 @@
 
   /* ---------- feixes de luz ----------
      Faixas em degradê subindo na diagonal, desenhadas num canvas de resolução baixa (o blur do CSS deixa macio).
-     Fundo da página: sutil, nas cores da marca, só em tela larga.
-     Hero: o efeito forte (ciano ao roxo, como o RGB do vídeo), atrás do título; no celular, versão leve.
+     Ciano ao roxo, como o RGB do PC do vídeo. Fundo fixo atrás da página toda (no celular, versão leve)
+     e, no computador, um segundo canvas por cima do vídeo do hero, atrás do título.
      Para quando sai da tela ou quando a aba fica em segundo plano; não roda com "reduzir movimento". */
   function feixes(canvas, o) {
     var ctx = canvas.getContext && canvas.getContext("2d");
@@ -237,13 +237,19 @@
   }
   (function () {
     var fundo = $("#feixes"), hero = $("#feixes-hero"), cel = !largo();
-    if (reduz) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
-    if (fundo && cel) fundo.remove();
-    else if (fundo) feixes(fundo, { n: 16, esc: 0.5, blur: 19, x: [-0.2, 1.2], recuo: 0, comp: 2.6, larg: [60, 170],
-      vel: [0.16, 0.46], op: [0.1, 0.22], vp: [0.01, 0.026], tons: [196, 201, 206, 212, 190, 152], sat: 60, luz: 60, forca: 0.55 });
-    if (hero) feixes(hero, { n: cel ? 14 : 26, esc: cel ? 0.35 : 0.5, blur: 0, x: cel ? [-0.1, 1] : [-0.05, 0.42], recuo: cel ? 0.9 : 1,
-      comp: 1.8, larg: cel ? [60, 130] : [80, 170], vel: [0.5, 0.9], op: [0.2, 0.32], vp: [0.02, 0.05],
-      tons: [188, 194, 200, 206, 214, 224, 236, 250], sat: 85, luz: 65, forca: 1, soNaTela: true });
+    // celular fraco (pouca memória ou 2 núcleos) fica sem feixes, pra página não engasgar
+    var fraco = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+    if (reduz || fraco) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
+    var cores = [188, 194, 200, 206, 214, 224, 236, 250];
+    // fundo da página inteira (fixo atrás de todas as seções)
+    if (fundo) feixes(fundo, { n: cel ? 16 : 24, esc: cel ? 0.3 : 0.5, blur: cel ? 0 : 19, x: [0, 1], recuo: cel ? 1.2 : 1.6,
+      comp: 1.8, larg: cel ? [60, 130] : [90, 180], vel: [0.4, 0.8], op: [0.22, 0.36], vp: [0.02, 0.05],
+      tons: cores, sat: 85, luz: 65, forca: 1 });
+    // hero no computador: o vídeo cobre o fundo, então os feixes vêm por cima dele, só no lado do texto.
+    // No celular o vídeo fica só no topo e o texto já está em cima do fundo, então não precisa de um segundo canvas.
+    if (hero && cel) hero.remove();
+    else if (hero) feixes(hero, { n: 26, esc: 0.5, blur: 0, x: [-0.05, 0.42], recuo: 1, comp: 1.8, larg: [80, 170],
+      vel: [0.5, 0.9], op: [0.2, 0.32], vp: [0.02, 0.05], tons: cores, sat: 85, luz: 65, forca: 1, soNaTela: true });
   })();
 
   /* ---------- Pixel da Meta e Google Analytics (só se configurados) ---------- */
