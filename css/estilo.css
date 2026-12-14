@@ -312,6 +312,7 @@ details[open] > summary .mais { transform: rotate(45deg); }
   .hero-midia::after { background: linear-gradient(180deg, oklch(0.15 0.012 45 / 0.1) 0%, oklch(0.15 0.012 45 / 0.35) 45%, oklch(0.15 0.012 45 / 0.85) 78%, var(--bg) 100%); }
   .hero-midia img, .hero-midia video { object-position: center; }
   .hero-in { padding-top: 200px; }
+  #feixes { filter: blur(24px); }
   .hero h1 { text-shadow: 0 2px 18px oklch(0.15 0.012 45 / 0.9); }
   .marcas-grupo { gap: 44px; padding-right: 44px; }
   .marcas img { height: calc(var(--h, 26px) * 0.85); }

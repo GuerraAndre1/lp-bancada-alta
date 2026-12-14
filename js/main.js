@@ -197,11 +197,13 @@
       return f;
     }
     function medir() {
-      var nw = canvas.clientWidth || 1, nh = canvas.clientHeight || 1;
-      if (lista.length && Math.abs(nw - w) < 40 && Math.abs(nh - h) < 80) return;
+      var nw = canvas.clientWidth || 1, nh = canvas.clientHeight || 1, outraLargura = Math.abs(nw - w) >= 40;
+      if (lista.length && !outraLargura && Math.abs(nh - h) < 80) return;
       w = nw; h = nh;
       canvas.width = Math.round(w * o.esc); canvas.height = Math.round(h * o.esc);
       ctx.setTransform(o.esc, 0, 0, o.esc, 0, 0);
+      // a barra do navegador do celular aparecendo/sumindo muda só a altura: os feixes ficam onde estão, sem pular
+      if (lista.length && !outraLargura) { lista.forEach(function (f) { f.comp = h * o.comp; }); return; }
       lista = [];
       for (var i = 0; i < o.n; i++) lista.push(sorteia({}, true));
     }
@@ -242,9 +244,10 @@
     if (reduz || fraco) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
     var cores = [188, 194, 200, 206, 214, 224, 236, 250];
     // fundo da página inteira (fixo atrás de todas as seções)
-    if (fundo) feixes(fundo, { n: cel ? 16 : 24, esc: cel ? 0.3 : 0.5, blur: cel ? 0 : 19, x: [0, 1], recuo: cel ? 1.2 : 1.6,
-      comp: 1.8, larg: cel ? [60, 130] : [90, 180], vel: [0.4, 0.8], op: [0.22, 0.36], vp: [0.02, 0.05],
-      tons: cores, sat: 85, luz: 65, forca: 1 });
+    // no celular o canvas é minúsculo (12% da tela): a ampliação já deixa os feixes macios e custa quase nada
+    if (fundo) feixes(fundo, { n: cel ? 10 : 24, esc: cel ? 0.12 : 0.5, blur: cel ? 0 : 19, x: [0, 1], recuo: cel ? 1.2 : 1.6,
+      comp: 1.8, larg: cel ? [80, 160] : [90, 180], vel: [0.4, 0.8], op: cel ? [0.18, 0.3] : [0.22, 0.36], vp: [0.02, 0.05],
+      tons: cores, sat: 85, luz: 65, forca: cel ? 0.8 : 1 });
     // hero no computador: o vídeo cobre o fundo, então os feixes vêm por cima dele, só no lado do texto.
     // No celular o vídeo fica só no topo e o texto já está em cima do fundo, então não precisa de um segundo canvas.
     if (hero && cel) hero.remove();
