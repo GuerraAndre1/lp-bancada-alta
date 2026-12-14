@@ -177,46 +177,73 @@
     box.hidden = false;
   })();
 
-  /* ---------- feixes de luz do fundo (só em tela larga) ---------- */
-  (function () {
-    var canvas = $("#feixes");
-    if (!canvas || reduz || !largo()) { if (canvas) canvas.remove(); return; }
-    var ctx = canvas.getContext("2d"), ESC = 0.5, w = 0, h = 0, feixes = [], raf = 0;
-    var tons = [196, 201, 206, 212, 190, 152];
-    function novo(i) {
-      return { x: Math.random() * w * 1.4 - w * 0.2, y: Math.random() * h * 1.6 - h * 0.3, larg: 60 + Math.random() * 110,
-        comp: h * 2.6, ang: -35 + Math.random() * 10, vel: 0.16 + Math.random() * 0.3, op: 0.1 + Math.random() * 0.12,
-        tom: tons[(i + Math.floor(Math.random() * 2)) % tons.length], pulso: Math.random() * Math.PI * 2, vp: 0.01 + Math.random() * 0.016 };
+  /* ---------- feixes de luz ----------
+     Faixas em degradê subindo na diagonal, desenhadas num canvas de resolução baixa (o blur do CSS deixa macio).
+     Fundo da página: sutil, nas cores da marca, só em tela larga.
+     Hero: o efeito forte (ciano ao roxo, como o RGB do vídeo), atrás do título; no celular, versão leve.
+     Para quando sai da tela ou quando a aba fica em segundo plano; não roda com "reduzir movimento". */
+  function feixes(canvas, o) {
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    var w = 0, h = 0, lista = [], raf = 0, antes = 0, naTela = true;
+    var sorte = function (a) { return a[0] + Math.random() * (a[1] - a[0]); };
+    function sorteia(f, inicio) {
+      // o feixe desce para a direita a partir do ponto (x, y), então "recuo" começa alguns à esquerda da tela
+      f.x = sorte([o.x[0] * w - o.recuo * h, o.x[1] * w]);
+      f.y = inicio ? Math.random() * h * 1.6 - h * 0.3 : h + 120;
+      f.larg = sorte(o.larg); f.comp = h * o.comp; f.ang = -35 + Math.random() * 10;
+      f.vel = sorte(o.vel); f.op = sorte(o.op); f.vp = sorte(o.vp);
+      f.tom = o.tons[Math.floor(Math.random() * o.tons.length)]; f.pulso = Math.random() * Math.PI * 2;
+      return f;
     }
     function medir() {
-      w = canvas.clientWidth || 1; h = canvas.clientHeight || 1;
-      canvas.width = Math.round(w * ESC); canvas.height = Math.round(h * ESC);
-      ctx.setTransform(ESC, 0, 0, ESC, 0, 0);
-      feixes = Array.from({ length: 16 }, function (_, i) { return novo(i); });
+      var nw = canvas.clientWidth || 1, nh = canvas.clientHeight || 1;
+      if (lista.length && Math.abs(nw - w) < 40 && Math.abs(nh - h) < 80) return;
+      w = nw; h = nh;
+      canvas.width = Math.round(w * o.esc); canvas.height = Math.round(h * o.esc);
+      ctx.setTransform(o.esc, 0, 0, o.esc, 0, 0);
+      lista = [];
+      for (var i = 0; i < o.n; i++) lista.push(sorteia({}, true));
     }
-    function quadro() {
+    function quadro(agora) {
+      var dt = antes ? Math.min(agora - antes, 50) / 16.7 : 1; // mesma velocidade em tela de 60 Hz ou 120 Hz
+      antes = agora;
       ctx.clearRect(0, 0, w, h);
-      ctx.filter = "blur(19px)";
-      feixes.forEach(function (f, i) {
-        f.y -= f.vel; f.pulso += f.vp;
-        if (f.y + f.comp < -120) { var esp = w / 3; f.y = h + 120; f.x = (i % 3) * esp + esp / 2 + (Math.random() - 0.5) * esp * 0.6; }
+      if (o.blur) ctx.filter = "blur(" + o.blur + "px)";
+      lista.forEach(function (f) {
+        f.y -= f.vel * dt; f.pulso += f.vp * dt;
+        if (f.y + f.comp < -120) sorteia(f, false);
+        var a = f.op * (0.8 + Math.sin(f.pulso) * 0.2) * o.forca, c = "hsla(" + f.tom + "," + o.sat + "%," + o.luz + "%,";
         ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang * Math.PI / 180);
-        var a = f.op * (0.8 + Math.sin(f.pulso) * 0.2) * 0.55, g = ctx.createLinearGradient(0, 0, 0, f.comp);
-        g.addColorStop(0, "hsla(" + f.tom + ",60%,60%,0)"); g.addColorStop(0.1, "hsla(" + f.tom + ",60%,60%," + a * 0.5 + ")");
-        g.addColorStop(0.42, "hsla(" + f.tom + ",60%,60%," + a + ")"); g.addColorStop(0.62, "hsla(" + f.tom + ",60%,60%," + a + ")");
-        g.addColorStop(0.9, "hsla(" + f.tom + ",60%,60%," + a * 0.5 + ")"); g.addColorStop(1, "hsla(" + f.tom + ",60%,60%,0)");
+        var g = ctx.createLinearGradient(0, 0, 0, f.comp);
+        g.addColorStop(0, c + "0)"); g.addColorStop(0.1, c + (a * 0.5).toFixed(3) + ")");
+        g.addColorStop(0.42, c + a.toFixed(3) + ")"); g.addColorStop(0.62, c + a.toFixed(3) + ")");
+        g.addColorStop(0.9, c + (a * 0.5).toFixed(3) + ")"); g.addColorStop(1, c + "0)");
         ctx.fillStyle = g; ctx.fillRect(-f.larg / 2, 0, f.larg, f.comp); ctx.restore();
       });
-      ctx.filter = "none";
+      if (o.blur) ctx.filter = "none";
       raf = requestAnimationFrame(quadro);
     }
+    function liga() { if (!raf && naTela && !document.hidden) { antes = 0; raf = requestAnimationFrame(quadro); } }
+    function desliga() { cancelAnimationFrame(raf); raf = 0; }
     medir();
-    window.addEventListener("resize", function () { if (Math.abs(canvas.clientWidth - w) > 40) medir(); });
-    document.addEventListener("visibilitychange", function () {
-      cancelAnimationFrame(raf);
-      if (!document.hidden) raf = requestAnimationFrame(quadro);
-    });
-    raf = requestAnimationFrame(quadro);
+    if (window.ResizeObserver) new ResizeObserver(medir).observe(canvas);
+    else window.addEventListener("resize", medir);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) desliga(); else liga(); });
+    if (o.soNaTela && window.IntersectionObserver) {
+      new IntersectionObserver(function (e) { naTela = e[0].isIntersecting; if (naTela) liga(); else desliga(); }).observe(canvas);
+    }
+    liga();
+  }
+  (function () {
+    var fundo = $("#feixes"), hero = $("#feixes-hero"), cel = !largo();
+    if (reduz) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
+    if (fundo && cel) fundo.remove();
+    else if (fundo) feixes(fundo, { n: 16, esc: 0.5, blur: 19, x: [-0.2, 1.2], recuo: 0, comp: 2.6, larg: [60, 170],
+      vel: [0.16, 0.46], op: [0.1, 0.22], vp: [0.01, 0.026], tons: [196, 201, 206, 212, 190, 152], sat: 60, luz: 60, forca: 0.55 });
+    if (hero) feixes(hero, { n: cel ? 10 : 18, esc: cel ? 0.35 : 0.5, blur: 0, x: cel ? [-0.1, 1] : [-0.05, 0.5], recuo: 1.1,
+      comp: 2.5, larg: cel ? [60, 130] : [90, 190], vel: [0.5, 0.9], op: [0.18, 0.3], vp: [0.02, 0.05],
+      tons: [190, 197, 204, 212, 222, 234, 246, 258], sat: 85, luz: 65, forca: 1, soNaTela: true });
   })();
 
   /* ---------- Pixel da Meta e Google Analytics (só se configurados) ---------- */
