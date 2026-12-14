@@ -239,8 +239,9 @@
   }
   (function () {
     var fundo = $("#feixes"), hero = $("#feixes-hero"), cel = !largo();
-    // celular fraco (pouca memória ou 2 núcleos) fica sem feixes, pra página não engasgar
-    var fraco = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+    // Android fraco (2 GB de memória ou menos) fica sem feixes, pra página não engasgar.
+    // Não usa o número de núcleos: o Safari do iPhone sempre informa 2, então todo iPhone ficava sem.
+    var fraco = (navigator.deviceMemory || 8) <= 2;
     if (reduz || fraco) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
     var cores = [188, 194, 200, 206, 214, 224, 236, 250];
     // fundo da página inteira (fixo atrás de todas as seções)
