@@ -241,9 +241,9 @@
     if (fundo && cel) fundo.remove();
     else if (fundo) feixes(fundo, { n: 16, esc: 0.5, blur: 19, x: [-0.2, 1.2], recuo: 0, comp: 2.6, larg: [60, 170],
       vel: [0.16, 0.46], op: [0.1, 0.22], vp: [0.01, 0.026], tons: [196, 201, 206, 212, 190, 152], sat: 60, luz: 60, forca: 0.55 });
-    if (hero) feixes(hero, { n: cel ? 10 : 18, esc: cel ? 0.35 : 0.5, blur: 0, x: cel ? [-0.1, 1] : [-0.05, 0.5], recuo: 1.1,
-      comp: 2.5, larg: cel ? [60, 130] : [90, 190], vel: [0.5, 0.9], op: [0.18, 0.3], vp: [0.02, 0.05],
-      tons: [190, 197, 204, 212, 222, 234, 246, 258], sat: 85, luz: 65, forca: 1, soNaTela: true });
+    if (hero) feixes(hero, { n: cel ? 14 : 26, esc: cel ? 0.35 : 0.5, blur: 0, x: cel ? [-0.1, 1] : [-0.05, 0.42], recuo: cel ? 0.9 : 1,
+      comp: 1.8, larg: cel ? [60, 130] : [80, 170], vel: [0.5, 0.9], op: [0.2, 0.32], vp: [0.02, 0.05],
+      tons: [188, 194, 200, 206, 214, 224, 236, 250], sat: 85, luz: 65, forca: 1, soNaTela: true });
   })();
 
   /* ---------- Pixel da Meta e Google Analytics (só se configurados) ---------- */
