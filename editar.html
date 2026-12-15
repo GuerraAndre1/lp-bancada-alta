@@ -215,7 +215,8 @@ html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); fon
   function gerar() {
     var c = doc.cloneNode(true);
     Array.prototype.forEach.call(c.querySelectorAll("[data-ed]"), function (el) { el.removeAttribute("data-ed"); });
-    return "<!DOCTYPE html>\n" + c.documentElement.outerHTML + "\n";
+    // o fim do arquivo sai sempre igual, pra não ganhar uma linha em branco a cada salvamento
+    return ("<!DOCTYPE html>\n" + c.documentElement.outerHTML).replace(/\s*<\/body>\s*<\/html>\s*$/, "\n</body>\n</html>\n");
   }
 
   function baixar() {
