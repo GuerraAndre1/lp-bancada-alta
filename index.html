@@ -145,13 +145,20 @@
       </ul>
       <span class="selo-vitalicio"><svg width="16" height="16"><use href="#i-check"></use></svg>Acesso vitalício pra quem entrar no curso</span>
     </div>
-    <div>
-      <div class="telas">
-        <figure class="tela"><div class="celular"><img src="assets/buscador/busca.webp" alt="Tela de busca do buscador com o resumo de preços da RTX 5060" width="780" height="1688" loading="lazy"></div><figcaption>Busca</figcaption></figure>
-        <figure class="tela"><div class="celular"><img src="assets/buscador/historico.webp" alt="Histórico de 90 dias da RTX 5060 com o veredito Vale a pena" width="780" height="1688" loading="lazy"></div><figcaption>Histórico e veredito</figcaption></figure>
-        <figure class="tela"><div class="celular"><img src="assets/buscador/montador.webp" alt="Montador com o total da build e o lucro na venda" width="780" height="1688" loading="lazy"></div><figcaption>Montador</figcaption></figure>
+    <div class="janela">
+      <div class="janela-topo">
+        <span class="janela-pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div class="abas" role="tablist" aria-label="Telas do buscador">
+          <button class="aba" type="button" role="tab" aria-selected="true">Busca</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" tabindex="-1">Histórico</button>
+          <button class="aba" type="button" role="tab" aria-selected="false" tabindex="-1">Montador</button>
+        </div>
       </div>
-      <p class="nota telas-dica" style="display:none;text-align:center">Deslize pro lado pra ver as telas</p>
+      <div class="janela-telas">
+        <img class="ativa" src="assets/buscador/busca.webp" alt="Busca de RTX 5070 no buscador, com as ofertas de hoje da mais barata pra mais cara" width="840" height="820" loading="lazy">
+        <img src="assets/buscador/historico.webp" alt="Histórico de 90 dias da RTX 5070 com o gráfico de preço e o veredito" width="840" height="820" loading="lazy">
+        <img src="assets/buscador/montador.webp" alt="Montador de build com as peças por categoria e o total com as ofertas de hoje" width="840" height="820" loading="lazy">
+      </div>
     </div>
   </div>
 </section>
@@ -221,7 +228,7 @@
           <span class="rotulo r-antes">Antes</span>
           <span class="rotulo r-depois">Depois</span>
           <div class="linha">
-            <button class="puxador" type="button" role="slider" aria-label="Comparar as peças soltas com o PC customizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <button class="puxador" type="button" role="slider" aria-label="Comparar as peças soltas com o PC customizado" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
               <svg width="16" height="12" viewBox="0 0 18 14" fill="none"><path d="M6 1 1 7l5 6M12 1l5 6-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </button>
           </div>

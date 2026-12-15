@@ -92,6 +92,7 @@
   /* ---------- antes e depois ---------- */
   (function () {
     var box = $("#comparar");
+    var INICIO = 25; // começa mostrando mais do "depois" (o PC pronto); puxando, aparece o "antes"
     if (!box) return;
     var antes = $(".antes-wrap", box), linha = $(".linha", box), puxador = $(".puxador", box);
     var rA = $(".r-antes", box), rD = $(".r-depois", box), arrastando = false;
@@ -108,13 +109,42 @@
     box.addEventListener("pointerdown", function (e) { arrastando = true; box.setPointerCapture(e.pointerId); porX(e.clientX); });
     box.addEventListener("pointermove", function (e) { if (arrastando) porX(e.clientX); });
     ["pointerup", "pointercancel"].forEach(function (t) { box.addEventListener(t, function () { arrastando = false; }); });
-    box.addEventListener("dblclick", function () { aplicar(50); });
+    box.addEventListener("dblclick", function () { aplicar(INICIO); });
     puxador.addEventListener("keydown", function (e) {
       var p = Number(box.dataset.pct || 50);
       if (e.key === "ArrowLeft") { aplicar(p - 5); e.preventDefault(); }
       if (e.key === "ArrowRight") { aplicar(p + 5); e.preventDefault(); }
     });
-    aplicar(50);
+    aplicar(INICIO);
+  })();
+
+  /* ---------- telas do buscador em abas ----------
+     Passa sozinho de uma tela pra outra enquanto o bloco está à vista; depois que a pessoa clica numa aba, para. */
+  (function () {
+    var janela = $(".janela"), abas = $$(".aba"), telas = $$(".janela-telas img");
+    if (!janela || !abas.length) return;
+    var atual = 0, timer = 0, parado = reduz;
+    function mostrar(i, foco) {
+      atual = (i + telas.length) % telas.length;
+      abas.forEach(function (a, k) { a.setAttribute("aria-selected", k === atual ? "true" : "false"); a.tabIndex = k === atual ? 0 : -1; });
+      telas.forEach(function (t, k) { t.classList.toggle("ativa", k === atual); });
+      if (foco) abas[atual].focus();
+    }
+    function parar() { parado = true; clearInterval(timer); timer = 0; }
+    abas.forEach(function (a, i) {
+      a.addEventListener("click", function () { parar(); mostrar(i); });
+      a.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { parar(); mostrar(atual + 1, true); e.preventDefault(); }
+        if (e.key === "ArrowLeft") { parar(); mostrar(atual - 1, true); e.preventDefault(); }
+      });
+    });
+    if (!parado && window.IntersectionObserver) {
+      new IntersectionObserver(function (e) {
+        if (parado) return;
+        if (e[0].isIntersecting && !timer) timer = setInterval(function () { mostrar(atual + 1); }, 4500);
+        else if (!e[0].isIntersecting && timer) { clearInterval(timer); timer = 0; }
+      }, { threshold: 0.4 }).observe(janela);
+    }
   })();
 
   /* ---------- portfólio em pilha ---------- */
