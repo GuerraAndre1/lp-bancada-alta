@@ -118,6 +118,9 @@
     aplicar(INICIO);
   })();
 
+  /* ---------- módulos: no celular começam todos fechados (as aulas abrem no toque) ---------- */
+  if (!largo()) $$("details.modulo-item[open]").forEach(function (d) { d.open = false; });
+
   /* ---------- telas do buscador em abas ----------
      Passa sozinho de uma tela pra outra enquanto o bloco está à vista; depois que a pessoa clica numa aba, para. */
   (function () {
