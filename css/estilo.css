@@ -211,7 +211,7 @@ details[open] > summary .mais { transform: rotate(45deg); }
 /* ---------- case ---------- */
 .case-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .case-passo { background: var(--bg3); padding: 10px; display: flex; flex-direction: column; gap: 12px; }
-.case-foto { aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: #0b0a0d; }
+.case-foto { aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #0b0a0d; }
 .case-foto img { width: 100%; height: 100%; object-fit: cover; }
 .case-foto img.contain { object-fit: contain; }
 .case-passo .leg { display: flex; align-items: flex-start; gap: 10px; padding: 0 6px 8px; }
