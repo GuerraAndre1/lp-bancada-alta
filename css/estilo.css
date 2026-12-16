@@ -157,6 +157,9 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .janela-telas { display: grid; aspect-ratio: 840 / 820; }
 .janela-telas img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .35s; }
 .janela-telas img.ativa { opacity: 1; }
+.janela-dica { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--accent) 75%, white); }
+.janela-dica svg { flex-shrink: 0; animation: dica-pula 1.6s ease-in-out infinite; }
+@keyframes dica-pula { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 .recursos { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 16px; }
 .recursos li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
 .recursos .ic { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 8%, transparent); }
@@ -345,4 +348,5 @@ details[open] > summary .mais { transform: rotate(45deg); }
   .cometa::before { animation: none; }
   .carta { transition: none; }
   .marcas-trilho { animation: none; }
+  .janela-dica svg { animation: none; }
 }
