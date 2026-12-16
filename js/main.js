@@ -282,8 +282,8 @@
     // hero no computador: o vídeo cobre o fundo, então os feixes vêm por cima dele, só no lado do texto.
     // No celular o vídeo fica só no topo e o texto já está em cima do fundo, então não precisa de um segundo canvas.
     if (hero && cel) hero.remove();
-    else if (hero) feixes(hero, { n: 26, esc: 0.5, blur: 0, x: [-0.05, 0.42], recuo: 1, comp: 1.8, larg: [80, 170],
-      vel: [0.5, 0.9], op: [0.2, 0.32], vp: [0.02, 0.05], tons: cores, sat: 85, luz: 65, forca: 1, soNaTela: true });
+    else if (hero) feixes(hero, { n: 12, esc: 0.5, blur: 0, x: [-0.05, 0.42], recuo: 1, comp: 1.8, larg: [80, 170],
+      vel: [0.4, 0.7], op: [0.08, 0.14], vp: [0.02, 0.05], tons: cores, sat: 75, luz: 62, forca: 0.8, soNaTela: true });
   })();
 
   /* ---------- Pixel da Meta e Google Analytics (só se configurados) ---------- */
