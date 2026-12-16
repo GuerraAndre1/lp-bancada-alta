@@ -123,7 +123,7 @@
   (function () {
     var janela = $(".janela"), abas = $$(".aba"), telas = $$(".janela-telas img");
     if (!janela || !abas.length) return;
-    var atual = 0, timer = 0, parado = reduz;
+    var atual = Math.max(0, abas.findIndex(function (a) { return a.getAttribute("aria-selected") === "true"; })), timer = 0, parado = reduz;
     function mostrar(i, foco) {
       atual = (i + telas.length) % telas.length;
       abas.forEach(function (a, k) { a.setAttribute("aria-selected", k === atual ? "true" : "false"); a.tabIndex = k === atual ? 0 : -1; });
