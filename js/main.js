@@ -211,14 +211,18 @@
   })();
 
   /* ---------- feixes de luz ----------
-     Faixas em degradê subindo na diagonal, desenhadas num canvas de resolução baixa (o blur do CSS deixa macio).
+     Faixas em degradê subindo na diagonal, desenhadas num canvas de resolução bem baixa (a ampliação
+     e o blur do CSS deixam macio; desenhar pouco pixel é o que deixa leve, inclusive em PC sem placa de vídeo).
      Ciano ao roxo, como o RGB do PC do vídeo. Fundo fixo atrás da página toda (no celular, versão leve)
      e, no computador, um segundo canvas por cima do vídeo do hero, atrás do título.
-     Para quando sai da tela ou quando a aba fica em segundo plano; não roda com "reduzir movimento". */
+     Desenha o primeiro quadro na hora e só começa a mexer depois que a página carregou, a 30 quadros por segundo
+     (luz desfocada andando devagar não precisa de mais). Para quando sai da tela ou quando a aba fica em segundo
+     plano; não roda com "reduzir movimento". */
   function feixes(canvas, o) {
     var ctx = canvas.getContext && canvas.getContext("2d");
     if (!ctx) return;
-    var w = 0, h = 0, lista = [], raf = 0, antes = 0, naTela = true;
+    var w = 0, h = 0, lista = [], raf = 0, antes = 0, naTela = true, carregou = document.readyState === "complete";
+    var intervalo = 1000 / 30;
     var sorte = function (a) { return a[0] + Math.random() * (a[1] - a[0]); };
     function sorteia(f, inicio) {
       // o feixe desce para a direita a partir do ponto (x, y), então "recuo" começa alguns à esquerda da tela
@@ -241,10 +245,14 @@
       for (var i = 0; i < o.n; i++) lista.push(sorteia({}, true));
     }
     function quadro(agora) {
-      var dt = antes ? Math.min(agora - antes, 50) / 16.7 : 1; // mesma velocidade em tela de 60 Hz ou 120 Hz
+      raf = requestAnimationFrame(quadro);
+      if (antes && agora - antes < intervalo - 4) return; // pula quadro: fica em ~30 por segundo em tela de 60 Hz ou 120 Hz
+      var dt = antes ? Math.min(agora - antes, 100) / 16.7 : 1; // mesma velocidade de antes (medida em quadros de 60 Hz)
       antes = agora;
+      desenha(dt);
+    }
+    function desenha(dt) {
       ctx.clearRect(0, 0, w, h);
-      if (o.blur) ctx.filter = "blur(" + o.blur + "px)";
       lista.forEach(function (f) {
         f.y -= f.vel * dt; f.pulso += f.vp * dt;
         if (f.y + f.comp < -120) sorteia(f, false);
@@ -256,19 +264,19 @@
         g.addColorStop(0.9, c + (a * 0.5).toFixed(3) + ")"); g.addColorStop(1, c + "0)");
         ctx.fillStyle = g; ctx.fillRect(-f.larg / 2, 0, f.larg, f.comp); ctx.restore();
       });
-      if (o.blur) ctx.filter = "none";
-      raf = requestAnimationFrame(quadro);
     }
-    function liga() { if (!raf && naTela && !document.hidden) { antes = 0; raf = requestAnimationFrame(quadro); } }
+    function liga() { if (!raf && carregou && naTela && !document.hidden) { antes = 0; raf = requestAnimationFrame(quadro); } }
     function desliga() { cancelAnimationFrame(raf); raf = 0; }
     medir();
-    if (window.ResizeObserver) new ResizeObserver(medir).observe(canvas);
+    desenha(1);
+    if (window.ResizeObserver) new ResizeObserver(function () { medir(); if (!raf) desenha(0); }).observe(canvas);
     else window.addEventListener("resize", medir);
     document.addEventListener("visibilitychange", function () { if (document.hidden) desliga(); else liga(); });
     if (o.soNaTela && window.IntersectionObserver) {
       new IntersectionObserver(function (e) { naTela = e[0].isIntersecting; if (naTela) liga(); else desliga(); }).observe(canvas);
     }
-    liga();
+    if (carregou) liga();
+    else window.addEventListener("load", function () { carregou = true; liga(); }, { once: true });
   }
   (function () {
     var fundo = $("#feixes"), hero = $("#feixes-hero"), cel = !largo();
@@ -278,14 +286,14 @@
     if (reduz || fraco) { if (fundo) fundo.remove(); if (hero) hero.remove(); return; }
     var cores = [188, 194, 200, 206, 214, 224, 236, 250];
     // fundo da página inteira (fixo atrás de todas as seções)
-    // no celular o canvas é minúsculo (12% da tela): a ampliação já deixa os feixes macios e custa quase nada
-    if (fundo) feixes(fundo, { n: cel ? 10 : 24, esc: cel ? 0.12 : 0.5, blur: cel ? 0 : 19, x: [0, 1], recuo: cel ? 1.2 : 1.6,
+    // o canvas é minúsculo (10 a 12% da tela): a ampliação e o blur do CSS deixam os feixes macios e custa quase nada
+    if (fundo) feixes(fundo, { n: cel ? 10 : 24, esc: cel ? 0.12 : 0.1, x: [0, 1], recuo: cel ? 1.2 : 1.6,
       comp: 1.8, larg: cel ? [80, 160] : [90, 180], vel: [0.4, 0.8], op: cel ? [0.18, 0.3] : [0.22, 0.36], vp: [0.02, 0.05],
       tons: cores, sat: 85, luz: 65, forca: cel ? 0.8 : 1 });
     // hero no computador: o vídeo cobre o fundo, então os feixes vêm por cima dele, só no lado do texto.
     // No celular o vídeo fica só no topo e o texto já está em cima do fundo, então não precisa de um segundo canvas.
     if (hero && cel) hero.remove();
-    else if (hero) feixes(hero, { n: 12, esc: 0.5, blur: 0, x: [-0.05, 0.42], recuo: 1, comp: 1.8, larg: [80, 170],
+    else if (hero) feixes(hero, { n: 12, esc: 0.2, x: [-0.05, 0.42], recuo: 1, comp: 1.8, larg: [80, 170],
       vel: [0.4, 0.7], op: [0.08, 0.14], vp: [0.02, 0.05], tons: cores, sat: 75, luz: 62, forca: 0.8, soNaTela: true });
   })();
 
