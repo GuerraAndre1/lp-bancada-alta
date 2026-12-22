@@ -109,6 +109,7 @@
       var t = e.target;
       if (t.closest && t.closest("a")) e.preventDefault();
       if (t.closest && t.closest("summary") && editavel(t)) e.preventDefault();
+      if (t.closest && t.closest("button") && editavel(t)) { e.preventDefault(); e.stopPropagation(); }
     }, true);
     d.addEventListener("keydown", function (e) {
       var el = editavel(e.target);

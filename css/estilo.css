@@ -173,6 +173,8 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .etapa-num { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .etapa h3 { font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
 .etapa p { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+/* no computador, número, título e texto dos 5 cards alinhados na mesma altura */
+@supports (grid-template-rows: subgrid) { @media (min-width: 761px) { .etapa { display: grid; grid-template-rows: subgrid; grid-row: span 3; gap: 10px; align-content: start; } } }
 .etapas-rodape { text-align: center; margin: 28px auto 0; max-width: 680px; }
 /* link sublinhado: só a cor azul não basta pra distinguir do texto (acessibilidade) */
 .etapas-rodape a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

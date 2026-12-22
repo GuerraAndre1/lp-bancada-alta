@@ -154,6 +154,8 @@
 
   /* ---------- módulos: no celular começam todos fechados (as aulas abrem no toque) ---------- */
   if (!largo()) $$("details.modulo-item[open]").forEach(function (d) { d.open = false; });
+  /* no computador os carrosséis do celular viram grade: tira a parada de Tab que não faz nada */
+  if (largo()) $$(".etapas, .kit, .case-passos").forEach(function (e) { e.removeAttribute("tabindex"); });
 
   /* ---------- telas do buscador em abas ----------
      Passa sozinho de uma tela pra outra enquanto o bloco está à vista; depois que a pessoa clica numa aba, para.
