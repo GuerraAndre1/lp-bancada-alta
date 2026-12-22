@@ -74,17 +74,23 @@
   /* ---------- vídeo de fundo do hero ----------
      No computador carrega a versão larga; no celular, a versão quadrada e leve,
      só depois que a página terminou de carregar. Não carrega com economia de dados
-     nem com "reduzir movimento" ligado. */
+     nem com "reduzir movimento" ligado. Fora da tela ele pausa (poupa bateria no resto da página). */
   (function () {
     var v = $("#hero-video");
     var economia = navigator.connection && navigator.connection.saveData;
     if (!v || reduz || economia) return;
+    var naTela = true;
+    function play() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     function tocar() {
       v.src = largo() ? v.dataset.src : (v.dataset.srcCelular || v.dataset.src);
       v.muted = true;
-      var p = v.play();
-      if (p && p.catch) p.catch(function () {});
+      if (naTela) play();
     }
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+      naTela = e[0].isIntersecting;
+      if (!v.getAttribute("src")) return;
+      if (naTela) play(); else v.pause();
+    }).observe(v);
     if (largo() || document.readyState === "complete") tocar();
     else window.addEventListener("load", tocar, { once: true });
   })();
