@@ -1,3 +1,8 @@
+> **Situação em 22/12/2026:** a LP está FORA DO AR. O ggcustom.com.br mostra só a página "Em breve" (branch `main`).
+> A LP completa fica guardada nesta branch `lp`. Edições na LP até o lançamento são feitas aqui.
+> **Para relançar** (a main passa a ser igual à `lp`, sem force push):
+> `git checkout -B relancar lp && git merge -s ours main -m "Relança a LP" && git push origin relancar:main`
+
 # Landing page · Método Bancada Alta (GG.Custom)
 
 Site estático (HTML, CSS e JS puros). Não precisa de build nem de servidor: é só subir os arquivos.
