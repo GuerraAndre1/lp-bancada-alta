@@ -257,23 +257,40 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .item-valor { font-size: 14px; line-height: 1.5; color: var(--text-dim); white-space: nowrap; }
 .item-valor.incluso { color: var(--success); font-weight: 600; }
 .item-forte .item-txt b { color: var(--text); font-weight: 600; }
-.oferta-total { border-top: 1px solid var(--border); padding: 18px clamp(20px, 4vw, 28px); display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.oferta-total span { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
-.oferta-total s { font-size: 20px; color: var(--text-dim); }
-.oferta-preco { background: var(--bg3); border-top: 1px solid var(--border-strong); padding: 32px clamp(20px, 4vw, 28px); text-align: center; }
+/* todos os "Quero entrar" levam pra cá (#preco); a margem deixa o preço e o botão abaixo do topo fixo */
+.oferta-preco { background: var(--bg3); border-top: 1px solid var(--border-strong); padding: 28px clamp(20px, 4vw, 28px) 26px; text-align: center; scroll-margin-top: 80px; }
+.oferta-preco .oferta-frase { font-size: 15px; line-height: 1.6; color: var(--text-secondary); max-width: 460px; margin: 0 auto 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); text-wrap: pretty; }
 .oferta-preco .lote { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
 .oferta-preco .valor { font-size: clamp(46px, 7vw, 60px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; color: var(--accent); }
-.oferta-preco .parcela { font-size: 17px; font-weight: 600; margin: 4px 0 6px; }
-.oferta-preco .proximo { font-size: 13.5px; color: var(--text-dim); margin-bottom: 22px; }
-.oferta-preco .pagto { font-size: 13px; color: var(--text-secondary); margin-top: 16px; line-height: 1.8; }
-.oferta-frase { text-align: center; margin: 24px auto 0; max-width: 560px; }
+.oferta-preco .parcela { font-size: 17px; font-weight: 600; margin: 4px 0 20px; }
+.oferta-preco .pagto { font-size: 13px; color: var(--text-secondary); margin-top: 14px; line-height: 1.8; }
+.oferta-preco .pagto b { color: var(--success); font-weight: 600; }
+/* no celular o "Incluso" fica no canto, ao lado só do título: a descrição usa a largura toda */
+@media (max-width: 760px) {
+  .oferta .item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0; }
+  .oferta .item-txt { grid-area: 1 / 1 / 2 / 3; }
+  .oferta .item-valor { grid-area: 1 / 2; font-size: 12.5px; }
+  .oferta .item-txt b { display: block; padding-right: 62px; }
+  .oferta-preco .oferta-frase { font-size: 14.5px; }
+  .oferta-preco .pagto { font-size: 12.5px; }
+}
 
 /* ---------- garantia ---------- */
-.garantia { padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 40px); align-items: center; justify-content: center; border-color: var(--border-strong); }
+.garantia { max-width: 900px; margin: 0 auto; padding: clamp(24px, 4vw, 40px); display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 40px); align-items: center; justify-content: center; border-color: var(--border-strong); }
 .garantia img { width: 150px; height: 150px; object-fit: contain; flex-shrink: 0; }
 .garantia > div { flex: 1 1 320px; display: grid; gap: 12px; }
 .garantia p { font-size: 15.5px; line-height: 1.625; color: var(--text-secondary); max-width: 620px; }
 .garantia .forte { font-weight: 700; font-size: 17px; color: var(--accent); }
+/* no celular: selo pequeno ao lado do título e o texto embaixo, em largura cheia
+   (".card.garantia" ganha da regra antiga de 560px no fim do arquivo) */
+@media (max-width: 760px) {
+  .card.garantia { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px 16px; align-items: center; padding: 22px 18px; text-align: left; }
+  .garantia > div { display: contents; }
+  .card.garantia img { width: 72px; height: 72px; }
+  .garantia h2 { font-size: 21px; text-wrap: balance; }
+  .garantia p { grid-column: 1 / -1; font-size: 15px; }
+  .garantia .forte { font-size: 16px; }
+}
 
 /* ---------- faq ---------- */
 .faq { max-width: 880px; margin: 0 auto; padding: 4px clamp(18px, 4vw, 28px); }
@@ -282,6 +299,10 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: clamp(16px, 2vw, 18px); font-weight: 600; line-height: 1.4; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq details p { font-size: 15.5px; line-height: 1.65; color: var(--text-secondary); padding: 0 clamp(0px, 4vw, 40px) 20px 0; }
+@media (max-width: 760px) {
+  .faq summary { padding: 16px 0; gap: 14px; }
+  .faq details p { font-size: 15px; padding-bottom: 18px; }
+}
 
 /* ---------- final e rodapé ---------- */
 .final { max-width: 720px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -299,6 +320,21 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .rodape nav a { font-size: 14px; color: var(--text-secondary); }
 .rodape nav a:hover { color: var(--text); }
 .rodape-legal { display: grid; gap: 8px; margin-top: 20px; font-size: 12.5px; line-height: 1.6; color: var(--text-dim); }
+/* no celular: botão final em largura cheia; rodapé compacto, com os links em linha (sem os títulos das colunas) */
+@media (max-width: 760px) {
+  .final .btn { width: 100%; }
+  .rodape { padding: 28px var(--pad-x) 22px; }
+  .rodape-cols { gap: 0 20px; padding-bottom: 14px; }
+  .rodape-cols > div:first-child { flex: 1 1 100%; margin-bottom: 8px; }
+  .rodape-cols > div:not(:first-child) { display: contents; }
+  .rodape h3 { display: none; }
+  .rodape nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .rodape nav a { padding: 7px 0; }
+  .rodape .marca img { height: 36px; }
+  .rodape .marca { font-size: 17px; }
+  .rodape-desc { margin-top: 8px; max-width: none; font-size: 13.5px; text-wrap: pretty; }
+  .rodape-legal { margin-top: 14px; }
+}
 
 /* ---------- páginas legais ---------- */
 .doc { max-width: 760px; margin: 0 auto; padding: 56px var(--pad-x) 80px; }
