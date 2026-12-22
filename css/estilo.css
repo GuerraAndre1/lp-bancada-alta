@@ -157,9 +157,43 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .aba { border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); color: color-mix(in srgb, var(--accent) 70%, white); font: 600 13px/1 var(--font); padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; transition: background .2s, border-color .2s, color .2s, box-shadow .2s; }
 .aba:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: #fff; }
 .aba[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent); }
-.janela-telas { display: grid; aspect-ratio: 840 / 820; }
+.janela-telas { position: relative; display: grid; aspect-ratio: 840 / 820; }
 .janela-telas img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .35s; }
 .janela-telas img.ativa { opacity: 1; }
+/* a tela inteira é um botão (transparente) que abre a imagem ampliada; a lupa no canto avisa */
+.janela-ampliar { position: absolute; inset: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end; padding: 12px; margin: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }
+.janela-ampliar:focus-visible { outline-offset: -4px; border-radius: 0 0 13px 13px; }
+.janela-lupa { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px 8px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; line-height: 1; color: #fff; background: oklch(0.15 0.012 45 / 0.86); border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent); box-shadow: 0 6px 18px rgba(0,0,0,0.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .2s, border-color .2s, transform .2s; }
+.janela-lupa svg { flex-shrink: 0; color: var(--accent); }
+.janela-ampliar:hover .janela-lupa { border-color: var(--accent); background: oklch(0.15 0.012 45 / 0.96); transform: translateY(-1px); }
+.janela-mouse { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
+  .janela-toque { display: none; }
+  .janela-mouse { display: inline; }
+}
+/* tela ampliada: <dialog> em tela cheia por cima da página */
+.janela-zoom { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8, 6, 5, 0.97); color: var(--text); flex-direction: column; overflow: hidden; }
+.janela-zoom[open] { display: flex; }
+.janela-zoom::backdrop { background: rgba(8, 6, 5, 0.6); }
+.janela-zoom-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; background: var(--bg-panel); border-bottom: 1px solid var(--border); }
+.janela-zoom-abas .aba { min-height: 44px; padding: 0 16px; }
+.janela-zoom-fechar { flex-shrink: 0; width: 48px; height: 48px; display: grid; place-items: center; margin: 0; padding: 0; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--bg3); color: var(--text); cursor: pointer; transition: border-color .2s, background .2s; }
+.janela-zoom-fechar:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg3)); }
+.janela-zoom-area { flex: 1; min-height: 0; display: flex; overflow: auto; overscroll-behavior: contain; padding: 12px; cursor: zoom-out; }
+.janela-zoom-area:focus-visible { outline-offset: -3px; border-radius: 0; }
+/* imagem no tamanho real (840 px), encolhendo só pra caber na altura da tela; o que sobra de lado rola */
+.janela-zoom-area img { flex: none; margin: auto; width: auto; height: auto; max-width: none; max-height: calc(100vh - 92px); max-height: calc(100dvh - 92px); border-radius: 10px; border: 1px solid var(--border-strong); box-shadow: 0 20px 60px rgba(0,0,0,0.6); cursor: default; }
+.janela-zoom-dica { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; text-align: center; color: #fff; background: oklch(0.15 0.012 45 / 0.9); border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 6px 18px rgba(0,0,0,0.5); pointer-events: none; transition: opacity .4s; }
+.janela-zoom-dica.some { opacity: 0; }
+@media (hover: hover) and (pointer: fine) and (min-width: 761px) { .janela-zoom-dica { display: none; } }
+@media (max-height: 520px) { .janela-zoom-area img { max-height: none; } }
+:root:has(.janela-zoom[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .janela-zoom[open] { animation: janela-zoom-entra .18s ease-out; }
+  .janela-zoom[open] .janela-zoom-area img { animation: janela-zoom-img .22s ease-out; }
+}
+@keyframes janela-zoom-entra { from { opacity: 0; } }
+@keyframes janela-zoom-img { from { opacity: 0.4; transform: scale(0.97); } }
 .janela-dica { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: color-mix(in srgb, var(--accent) 75%, white); }
 .janela-dica svg { flex-shrink: 0; animation: dica-pula 1.6s ease-in-out infinite; }
 @keyframes dica-pula { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
@@ -167,14 +201,54 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .recursos li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
 .recursos .ic { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .recursos b { display: block; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
-.recursos span { font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); }
+.recursos span { font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); text-wrap: pretty; }
+.recursos .junto { white-space: nowrap; }
 .selo-vitalicio { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); border-radius: 999px; padding: 8px 16px; }
+/* uma coluna (tablet e celular): a janela com os prints sobe pra logo depois do subtítulo.
+   Só muda a ordem na tela; no HTML (e no computador) a lista continua antes da janela. */
+@media (max-width: 1020px) {
+  .buscador { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+  .buscador-texto { display: contents; }
+  .buscador-texto .etiqueta { order: 1; }
+  .buscador-texto h2 { order: 2; }
+  .buscador-texto .sub { order: 3; }
+  .janela-col { order: 4; width: 100%; max-width: 620px; }
+  .recursos { order: 5; margin-top: 6px; }
+  .selo-vitalicio { order: 6; }
+}
+@media (max-width: 760px) {
+  /* abas inteiras até em 320 px, com alvo de toque de 42 px */
+  .janela-topo { gap: 10px; padding: 7px 8px 7px 12px; }
+  .janela-pontos { gap: 5px; }
+  .janela-pontos i { width: 10px; height: 10px; }
+  .abas { flex: 1; min-width: 0; gap: 5px; }
+  .aba { flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0 4px; text-align: center; }
+  .janela-ampliar { padding: 10px; }
+  .buscador { gap: 16px; }
+  .recursos { gap: 14px; }
+  .recursos li { gap: 12px; }
+  .janela-zoom-topo { gap: 8px; padding: 8px; }
+  .janela-zoom-abas .aba { padding: 0 4px; }
+  .janela-zoom-area { padding: 10px; }
+}
+@media (max-width: 400px) {
+  /* selo numa linha só em 360 e 375 px */
+  .selo-vitalicio { gap: 8px; padding: 8px 13px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .janela-topo { gap: 8px; padding: 7px 6px 7px 10px; }
+  .janela-pontos { gap: 4px; }
+  .janela-pontos i { width: 8px; height: 8px; }
+  .abas { gap: 4px; }
+  .aba { font-size: 12px; padding: 0 2px; }
+}
 
 /* ---------- faixa de marcas ---------- */
 .marcas { padding: 26px 0 30px; background: var(--bg2); border-block: 1px solid var(--border); overflow: hidden; }
 .marcas-titulo { text-wrap: balance; margin: 0 0 20px; padding: 0 var(--pad-x); text-align: center; font-size: 13.5px; font-weight: 500; color: var(--text-secondary); }
 .marcas-faixa { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .marcas-trilho { display: flex; width: max-content; animation: marcas 24s linear infinite; }
+.marcas-faixa:hover .marcas-trilho { animation-play-state: paused; }
 .marcas-grupo { display: flex; align-items: center; gap: 64px; padding-right: 64px; }
 .marcas img { display: block; height: var(--h, 26px); width: auto; opacity: 0.62; }
 @keyframes marcas { to { transform: translateX(-33.3333%); } }
