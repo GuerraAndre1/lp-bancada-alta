@@ -1,5 +1,0 @@
-# Coisas geradas pelas verificações automáticas (não sobem pro site)
-node_modules/
-relatorios/
-.lighthouseci/
-.DS_Store
