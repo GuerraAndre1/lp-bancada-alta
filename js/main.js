@@ -5,7 +5,7 @@
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var reduz = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var largo = function () { return window.innerWidth >= 760; };
+  var largo = function () { return window.innerWidth > 760; }; // igual ao CSS: até 760 px é celular (@media max-width: 760px)
   var brl = function (v) { return "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
 
   /* ---------- checkout: mesmo link em todos os botões, levando as UTMs do anúncio ---------- */
