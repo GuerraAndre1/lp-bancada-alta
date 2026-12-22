@@ -167,11 +167,11 @@
 
     janela.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { mouse = true; rodar(); } });
     janela.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { mouse = false; rodar(); } });
-    // só o foco de teclado segura a troca (no celular, o foco que volta depois de fechar a ampliação não conta)
-    janela.addEventListener("focusin", function (e) {
-      try { foco = e.target.matches(":focus-visible"); } catch (x) { foco = true; }
-      rodar();
-    });
+    // só o foco de teclado segura a troca: o foco que volta depois de fechar a ampliação pelo toque não conta
+    var teclado = false;
+    document.addEventListener("keydown", function () { teclado = true; }, true);
+    document.addEventListener("pointerdown", function () { teclado = false; }, true);
+    janela.addEventListener("focusin", function () { foco = teclado; rodar(); });
     janela.addEventListener("focusout", function (e) { if (!janela.contains(e.relatedTarget)) { foco = false; rodar(); } });
     if (!parado && window.IntersectionObserver) {
       new IntersectionObserver(function (e) { visivel = e[0].isIntersecting; rodar(); }, { threshold: 0.4 }).observe(janela);
