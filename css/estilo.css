@@ -90,19 +90,22 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 700; letter-spacing: -0.0
 @keyframes cometa { to { --beam-a: 360deg; } }
 
 /* ---------- topo ---------- */
-.topo { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: var(--nav-bg); border-bottom: 1px solid var(--border-strong); }
+/* z-index acima de qualquer coisa da página (as cartas do portfólio chegam a 100): nada cobre o logo nem o botão */
+.topo { position: sticky; top: 0; z-index: 200; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: var(--nav-bg); border-bottom: 1px solid var(--border-strong); }
 .topo-in { max-width: 1200px; margin: 0 auto; padding: 12px var(--pad-x); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .marca { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }
 .marca:hover { color: var(--text); }
 .marca img { height: 34px; width: auto; }
 .menu { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 32px); }
-.menu a { font-size: 14.5px; font-weight: 500; color: var(--text-secondary); }
+/* padding: área de toque maior no tablet, sem mudar a altura do topo */
+.menu a { font-size: 14.5px; font-weight: 500; color: var(--text-secondary); padding: 8px 0; }
 .menu a:hover { color: var(--text); }
 
 /* ---------- hero ---------- */
 .hero { position: relative; padding: clamp(40px, 6vw, 80px) var(--pad-x) clamp(48px, 7vw, 88px); overflow: hidden; }
-.hero-midia { position: absolute; inset: 0; z-index: 0; }
-.hero-midia img, .hero-midia video { width: 100%; height: 100%; object-fit: cover; object-position: 78% center; }
+/* o vídeo some aos poucos embaixo e deixa ver o fundo da página (grade e feixes): sem emenda reta no fim do hero */
+.hero-midia { position: absolute; inset: 0; z-index: 0; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent); mask-image: linear-gradient(180deg, #000 72%, transparent); }
+.hero-midia video { width: 100%; height: 100%; object-fit: cover; object-position: 78% center; }
 .hero-midia::after {
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(270deg, oklch(0.15 0.012 45 / 0.15) 0%, oklch(0.15 0.012 45 / 0.55) 42%, var(--bg) 78%), linear-gradient(180deg, transparent 55%, var(--bg) 100%);
@@ -111,7 +114,7 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 700; letter-spacing: -0.0
 .hero-feixes { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; filter: blur(20px);
   -webkit-mask-image: radial-gradient(85% 120% at 8% 42%, #000 30%, transparent 72%); mask-image: radial-gradient(85% 120% at 8% 42%, #000 30%, transparent 72%); }
 .hero-in { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
-.hero-texto { max-width: 600px; display: flex; flex-direction: column; align-items: flex-start; }
+.hero-texto { max-width: 640px; display: flex; flex-direction: column; align-items: flex-start; }
 .hero .etiqueta { margin-bottom: 24px; }
 h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.08; margin-bottom: 20px; text-wrap: balance; }
 .hero .sub { max-width: 540px; margin-bottom: 28px; }
@@ -124,7 +127,29 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .vsl-play { position: absolute; inset: 0; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; background: transparent; }
 .vsl-play span { width: 72px; height: 72px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 85%, transparent); display: grid; place-items: center; box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 60%, transparent); }
 .vsl-play span::after { content: ""; border-left: 20px solid var(--bg); border-top: 12px solid transparent; border-bottom: 12px solid transparent; margin-left: 6px; }
+/* a tela do vídeo corta o que passa da borda: o contorno do foco vai pra dentro, senão some */
+.vsl-play:focus-visible { outline-offset: -4px; border-radius: 8px; }
 [hidden] { display: none !important; }
+@media (max-width: 760px) {
+  /* topo: mesma altura, botão e logo com alvo de toque de 44 px */
+  .topo-in { padding-block: 8px; }
+  .topo .marca { min-height: 44px; }
+  .topo .btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
+  /* hero: vídeo em cima, texto subindo por cima da parte de baixo dele; título, texto e botão cabem na
+     primeira tela de um iPhone com a barra do Safari (390x664) */
+  .hero-midia { bottom: auto; height: 318px; }
+  .hero-midia::after { background: linear-gradient(180deg, oklch(0.15 0.012 45 / 0.1) 0%, oklch(0.15 0.012 45 / 0.35) 45%, oklch(0.15 0.012 45 / 0.85) 78%, var(--bg) 100%); }
+  .hero-midia video { object-position: center; }
+  .hero-in { padding-top: 136px; }
+  .hero .etiqueta { margin-bottom: 16px; }
+  .hero h1 { margin-bottom: 14px; }
+  .hero .sub { font-size: 16px; line-height: 1.55; margin-bottom: 22px; }
+  .hero-provas { margin-top: 18px; gap: 8px 18px; }
+}
+/* celular bem estreito (320 px): as provas não quebram no meio */
+@media (max-width: 359px) {
+  .hero-provas li { font-size: 13px; }
+}
 
 /* ---------- do zero à venda ---------- */
 .etapas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
@@ -404,10 +429,6 @@ details[open] > summary .mais { transform: rotate(45deg); }
 @media (max-width: 760px) {
   :root { --pad-x: 18px; }
   .menu { display: none; }
-  .hero-midia { bottom: auto; height: 380px; }
-  .hero-midia::after { background: linear-gradient(180deg, oklch(0.15 0.012 45 / 0.1) 0%, oklch(0.15 0.012 45 / 0.35) 45%, oklch(0.15 0.012 45 / 0.85) 78%, var(--bg) 100%); }
-  .hero-midia img, .hero-midia video { object-position: center; }
-  .hero-in { padding-top: 200px; }
   /* no celular as 5 etapas, o kit e o case viram carrossel de lado: a página fica bem mais curta */
   .etapas, .kit, .case-passos { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--pad-x) * -1); padding: 4px var(--pad-x) 8px; scroll-padding: 0 var(--pad-x); scrollbar-width: none; }
   .etapas::-webkit-scrollbar, .kit::-webkit-scrollbar, .case-passos::-webkit-scrollbar { display: none; }
