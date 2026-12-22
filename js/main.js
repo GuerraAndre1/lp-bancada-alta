@@ -95,25 +95,40 @@
     var INICIO = 25; // começa mostrando mais do "depois" (o PC pronto); puxando, aparece o "antes"
     if (!box) return;
     var antes = $(".antes-wrap", box), linha = $(".linha", box), puxador = $(".puxador", box);
-    var rA = $(".r-antes", box), rD = $(".r-depois", box), arrastando = false;
+    var rA = $(".r-antes", box), rD = $(".r-depois", box), arrastando = false, toque = null;
     function aplicar(pct) {
       pct = Math.max(0, Math.min(100, pct));
       antes.style.clipPath = "inset(0 " + (100 - pct).toFixed(2) + "% 0 0)";
       linha.style.left = pct + "%";
       puxador.setAttribute("aria-valuenow", Math.round(pct));
+      puxador.setAttribute("aria-valuetext", Math.round(pct) + "% antes, " + (100 - Math.round(pct)) + "% depois");
       rA.style.opacity = pct > 20 ? 1 : 0;
       rD.style.opacity = pct < 80 ? 1 : 0;
       box.dataset.pct = pct;
     }
     function porX(x) { var r = box.getBoundingClientRect(); aplicar(((x - r.left) / Math.max(1, r.width)) * 100); }
-    box.addEventListener("pointerdown", function (e) { arrastando = true; box.setPointerCapture(e.pointerId); porX(e.clientX); });
-    box.addEventListener("pointermove", function (e) { if (arrastando) porX(e.clientX); });
-    ["pointerup", "pointercancel"].forEach(function (t) { box.addEventListener(t, function () { arrastando = false; }); });
+    function segura(id) { arrastando = true; try { box.setPointerCapture(id); } catch (e) {} }
+    // mouse: arrasta na hora. Toque: só arrasta quando o dedo anda pro lado; rolar a página
+    // por cima da foto não mexe na linha, e um toque simples leva a linha até o ponto tocado.
+    box.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") { segura(e.pointerId); porX(e.clientX); return; }
+      toque = { x: e.clientX, y: e.clientY };
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (toque && !arrastando) {
+        var dx = Math.abs(e.clientX - toque.x), dy = Math.abs(e.clientY - toque.y);
+        if (dx > 6 && dx >= dy) segura(e.pointerId);
+        else if (dy > 10) { toque = null; return; }
+      }
+      if (arrastando) porX(e.clientX);
+    });
+    box.addEventListener("pointerup", function () { if (toque && !arrastando) porX(toque.x); arrastando = false; toque = null; });
+    box.addEventListener("pointercancel", function () { arrastando = false; toque = null; });
     box.addEventListener("dblclick", function () { aplicar(INICIO); });
     puxador.addEventListener("keydown", function (e) {
-      var p = Number(box.dataset.pct || 50);
-      if (e.key === "ArrowLeft") { aplicar(p - 5); e.preventDefault(); }
-      if (e.key === "ArrowRight") { aplicar(p + 5); e.preventDefault(); }
+      var p = Number(box.dataset.pct || INICIO);
+      var novo = { ArrowLeft: p - 5, ArrowDown: p - 5, ArrowRight: p + 5, ArrowUp: p + 5, PageDown: p - 20, PageUp: p + 20, Home: 0, End: 100 }[e.key];
+      if (novo !== undefined) { aplicar(novo); e.preventDefault(); }
     });
     aplicar(INICIO);
   })();
