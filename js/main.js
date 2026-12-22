@@ -143,32 +143,112 @@
   if (!largo()) $$("details.modulo-item[open]").forEach(function (d) { d.open = false; });
 
   /* ---------- telas do buscador em abas ----------
-     Passa sozinho de uma tela pra outra enquanto o bloco está à vista; depois que a pessoa clica numa aba, para. */
+     Passa sozinho de uma tela pra outra enquanto o bloco está à vista; depois que a pessoa clica numa aba, para.
+     A troca automática também espera enquanto o mouse ou o foco do teclado estão na janela e enquanto a tela ampliada está aberta.
+     Tocar/clicar na tela abre a imagem ampliada (<dialog> em tela cheia, com as mesmas abas). Fecha no X, no Esc,
+     tocando fora da imagem ou no botão voltar do celular, e o foco volta pra onde estava. */
   (function () {
-    var janela = $(".janela"), abas = $$(".aba"), telas = $$(".janela-telas img");
-    if (!janela || !abas.length) return;
-    var atual = Math.max(0, abas.findIndex(function (a) { return a.getAttribute("aria-selected") === "true"; })), timer = 0, parado = reduz;
-    function mostrar(i, foco) {
+    var janela = $(".janela"), abas = $$(".janela .aba"), telas = $$(".janela-telas img");
+    if (!janela || !abas.length || abas.length !== telas.length) return;
+    var atual = Math.max(0, abas.findIndex(function (a) { return a.getAttribute("aria-selected") === "true"; }));
+    var timer = 0, parado = reduz, visivel = false, mouse = false, foco = false, aberto = false;
+    var zoom = $("#buscador-zoom"), ampliar = $(".janela-ampliar"), area = $("#buscador-zoom-area");
+    var abasZoom = [], imgZoom = null;
+
+    function marcar(lista) {
+      lista.forEach(function (a, k) { a.setAttribute("aria-selected", k === atual ? "true" : "false"); a.tabIndex = k === atual ? 0 : -1; });
+    }
+    function mostrar(i, focar) {
       atual = (i + telas.length) % telas.length;
-      abas.forEach(function (a, k) { a.setAttribute("aria-selected", k === atual ? "true" : "false"); a.tabIndex = k === atual ? 0 : -1; });
-      telas.forEach(function (t, k) { t.classList.toggle("ativa", k === atual); });
-      if (foco) abas[atual].focus();
-    }
-    function parar() { parado = true; clearInterval(timer); timer = 0; }
-    abas.forEach(function (a, i) {
-      a.addEventListener("click", function () { parar(); mostrar(i); });
-      a.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") { parar(); mostrar(atual + 1, true); e.preventDefault(); }
-        if (e.key === "ArrowLeft") { parar(); mostrar(atual - 1, true); e.preventDefault(); }
+      marcar(abas); marcar(abasZoom);
+      telas.forEach(function (t, k) {
+        t.classList.toggle("ativa", k === atual);
+        if (k === atual) t.removeAttribute("aria-hidden"); else t.setAttribute("aria-hidden", "true");
       });
-    });
-    if (!parado && window.IntersectionObserver) {
-      new IntersectionObserver(function (e) {
-        if (parado) return;
-        if (e[0].isIntersecting && !timer) timer = setInterval(function () { mostrar(atual + 1); }, 4500);
-        else if (!e[0].isIntersecting && timer) { clearInterval(timer); timer = 0; }
-      }, { threshold: 0.4 }).observe(janela);
+      if (imgZoom) { imgZoom.src = telas[atual].currentSrc || telas[atual].src; imgZoom.alt = telas[atual].alt; }
+      if (focar) focar[atual].focus();
     }
+    function rodar() {
+      clearInterval(timer); timer = 0;
+      if (!parado && visivel && !mouse && !foco && !aberto) timer = setInterval(function () { mostrar(atual + 1); }, 4500);
+    }
+    function parar() { parado = true; rodar(); }
+    function ligarAbas(lista) {
+      lista.forEach(function (a, i) {
+        a.addEventListener("click", function () { parar(); mostrar(i); });
+        a.addEventListener("keydown", function (e) {
+          var ir = { ArrowRight: atual + 1, ArrowLeft: atual - 1, Home: 0, End: lista.length - 1 }[e.key];
+          if (ir === undefined) return;
+          e.preventDefault(); parar(); mostrar(ir, lista);
+        });
+      });
+    }
+    ligarAbas(abas);
+    mostrar(atual);
+
+    janela.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { mouse = true; rodar(); } });
+    janela.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { mouse = false; rodar(); } });
+    // só o foco de teclado segura a troca: o foco que volta depois de fechar a ampliação pelo toque não conta
+    var teclado = false;
+    document.addEventListener("keydown", function () { teclado = true; }, true);
+    document.addEventListener("pointerdown", function () { teclado = false; }, true);
+    janela.addEventListener("focusin", function () { foco = teclado; rodar(); });
+    janela.addEventListener("focusout", function (e) { if (!janela.contains(e.relatedTarget)) { foco = false; rodar(); } });
+    if (!parado && window.IntersectionObserver) {
+      new IntersectionObserver(function (e) { visivel = e[0].isIntersecting; rodar(); }, { threshold: 0.4 }).observe(janela);
+    }
+
+    /* tela ampliada */
+    if (!ampliar) return;
+    if (!zoom || !area || typeof zoom.showModal !== "function") { ampliar.hidden = true; return; }
+    var lista = $(".janela-zoom-abas", zoom), fechar = $(".janela-zoom-fechar", zoom), dica = $(".janela-zoom-dica", zoom);
+    var voltarPara = null, noHistorico = false, tempoDica = 0;
+    abasZoom = abas.map(function (a) {
+      var c = a.cloneNode(true);
+      c.removeAttribute("data-ed");
+      c.setAttribute("aria-controls", area.id);
+      lista.appendChild(c);
+      return c;
+    });
+    ligarAbas(abasZoom);
+    imgZoom = document.createElement("img");
+    imgZoom.width = 840; imgZoom.height = 820; imgZoom.decoding = "async";
+    area.appendChild(imgZoom);
+    mostrar(atual);
+
+    function abrir() {
+      if (zoom.open) return;
+      // no iPhone o botão tocado não recebe foco: aí o foco volta pro próprio botão de ampliar
+      voltarPara = document.activeElement && document.activeElement !== document.body ? document.activeElement : ampliar;
+      aberto = true; rodar();
+      mostrar(atual);
+      zoom.showModal();
+      area.scrollTop = 0; area.scrollLeft = 0;
+      fechar.focus();
+      if (dica) {
+        dica.classList.remove("some");
+        clearTimeout(tempoDica);
+        tempoDica = setTimeout(function () { dica.classList.add("some"); }, 4000);
+      }
+      // o botão voltar do celular fecha a tela ampliada em vez de sair da página
+      try { history.pushState({ lpZoom: 1 }, ""); noHistorico = true; } catch (e) { noHistorico = false; }
+    }
+    ampliar.addEventListener("click", abrir);
+    fechar.addEventListener("click", function () { zoom.close(); });
+    // tocar fora da imagem (no fundo escuro) fecha
+    zoom.addEventListener("click", function (e) { if (e.target === zoom || e.target === area) zoom.close(); });
+    area.addEventListener("scroll", function () { if (dica) dica.classList.add("some"); }, { passive: true });
+    zoom.addEventListener("close", function () {
+      aberto = false;
+      clearTimeout(tempoDica);
+      if (noHistorico) { noHistorico = false; history.back(); }
+      if (voltarPara && voltarPara.focus && document.contains(voltarPara)) voltarPara.focus({ preventScroll: true });
+      voltarPara = null;
+      rodar();
+    });
+    window.addEventListener("popstate", function () {
+      if (zoom.open && !(history.state && history.state.lpZoom)) { noHistorico = false; zoom.close(); }
+    });
   })();
 
   /* ---------- portfólio em pilha ---------- */
