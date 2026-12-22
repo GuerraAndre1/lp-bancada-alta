@@ -127,20 +127,23 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 [hidden] { display: none !important; }
 
 /* ---------- do zero à venda ---------- */
-.etapas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; counter-reset: etapa; }
+.etapas { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .etapa { position: relative; padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
 .etapa-num { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
 .etapa h3 { font-size: 18px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
 .etapa p { font-size: 14.5px; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
-.etapa .modulo { margin-top: auto; padding-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-dim); }
-.etapa-youtube { background: transparent; border-style: dashed; }
-.etapa-youtube h3, .etapa-youtube p { color: var(--text-dim); }
-.etapa-youtube .etapa-num { color: var(--text-dim); }
-.selo-yt { display: inline-flex; width: fit-content; font-size: 11.5px; font-weight: 600; color: var(--text-dim); border: 1px dashed var(--border-strong); border-radius: 999px; padding: 3px 10px; }
 .etapas-rodape { text-align: center; margin: 28px auto 0; max-width: 680px; }
+/* link sublinhado: só a cor azul não basta pra distinguir do texto (acessibilidade) */
+.etapas-rodape a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .deslize-dica { display: none; align-items: center; justify-content: center; gap: 6px; margin: 6px 0 0; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--accent) 75%, white); }
 .deslize-dica svg { animation: dica-lado 1.6s ease-in-out infinite; }
 @keyframes dica-lado { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
+/* etapas e kit recebem foco pelo teclado (no celular são carrosséis de lado) */
+.etapas:focus-visible, .kit:focus-visible { outline-offset: 6px; border-radius: 14px; }
+@media (max-width: 760px) {
+  #metodo .etapas-rodape { margin-top: 16px; }
+  .etapas:focus-visible, .kit:focus-visible { outline-offset: -2px; }
+}
 
 /* ---------- buscador ---------- */
 .buscador { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
@@ -185,17 +188,36 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 .comparar { position: relative; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; background: var(--bg3); }
 .comparar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .comparar .antes-wrap { position: absolute; inset: 0; clip-path: inset(0 75% 0 0); will-change: clip-path; }
-.comparar .rotulo { position: absolute; top: 14px; z-index: 8; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(8,10,16,0.6); backdrop-filter: blur(4px); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); transition: opacity .2s; }
+.comparar .rotulo { position: absolute; top: 14px; z-index: 8; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong); background: rgba(8,10,16,0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text); transition: opacity .2s; }
 .comparar .r-antes { left: 14px; } .comparar .r-depois { right: 14px; }
 .comparar .linha { position: absolute; top: 0; bottom: 0; left: 25%; z-index: 10; width: 2px; margin-left: -1px; background: var(--accent); }
 .comparar .puxador { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); background: rgba(8,10,16,0.75); color: var(--accent); display: grid; place-items: center; cursor: ew-resize; padding: 0; }
 .comparar-dica { text-align: center; font-size: 12.5px; color: var(--text-dim); margin-top: 10px; }
 .perfis { display: grid; gap: 12px; }
-.kit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.kit { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .perfil { padding: 18px 20px; display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: start; }
 .perfil .ic { width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--accent); color: var(--accent); display: grid; place-items: center; }
 .perfil b { display: block; font-size: 16px; font-weight: 600; line-height: 1.4; margin-bottom: 4px; }
 .perfil span { font-size: 15px; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+/* celular: cards do kit mais enxutos, antes e depois mais baixo (o PC pronto continua inteiro)
+   e perfis numa lista compacta ("pra quem é" era o bloco mais longo da página) */
+@media (max-width: 760px) {
+  .kit .perfil { padding: 16px; gap: 12px; grid-template-columns: 34px 1fr; }
+  .kit .perfil .ic { width: 34px; height: 34px; border-radius: 9px; }
+  .kit .perfil .ic svg { width: 18px; height: 18px; }
+  .quem { gap: 20px; }
+  .comparar { aspect-ratio: 15 / 16; }
+  .comparar > img { object-position: 50% 44%; }
+  .comparar .antes-wrap img { object-position: 50% 65%; }
+  .comparar-dica { margin-top: 8px; }
+  .perfis { gap: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; }
+  .perfis .perfil { background: none; border: 0; border-radius: 0; padding: 14px 16px; gap: 12px; grid-template-columns: 32px 1fr; }
+  .perfis .perfil + .perfil { border-top: 1px solid var(--border); }
+  .perfis .perfil .ic { width: 32px; height: 32px; border-radius: 8px; }
+  .perfis .perfil .ic svg { width: 17px; height: 17px; }
+  .perfis .perfil b { font-size: 15px; margin-bottom: 2px; }
+  .perfis .perfil div > span { font-size: 14px; line-height: 1.5; }
+}
 
 /* ---------- módulos ---------- */
 .modulos { max-width: 880px; margin: 0 auto; display: grid; gap: 12px; }
