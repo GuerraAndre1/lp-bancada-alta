@@ -130,7 +130,8 @@ def cmd_css(caminho):
 
 # ---------------------------------------------------------------- ARQUIVOS
 ATRIB = re.compile(r'\b(?:data-src|data-src-celular|poster)\s*=\s*"([^"]+)"', re.I)
-URL_CSS = re.compile(r'url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)', re.I)
+URL_CSS = re.compile(r'(?<![\w.$])url\(\s*[\'"]?([^\'")]+)[\'"]?\s*\)', re.I)
+PARECE_CAMINHO = re.compile(r"^[\w./%~@-]+(\?[^\s]*)?(#[^\s]*)?$")
 SITE = "https://ggcustom.com.br/"
 
 
@@ -141,6 +142,8 @@ def local(ref):
         return False
     if ref.startswith(SITE):
         return True
+    if not PARECE_CAMINHO.match(ref):  # trecho de código JavaScript, não um caminho
+        return False
     return not re.match(r"^[a-z][a-z0-9+.-]*:|^//", ref, re.I)
 
 
@@ -246,8 +249,8 @@ def fmt(nome, valor):
     if nome == "total-byte-weight":
         return f"{valor / 1024:.0f} KB"
     if nome == "cumulative-layout-shift":
-        return f"{valor:.3f}"
-    return f"{valor / 1000:.1f} s" if valor >= 1000 else f"{valor:.0f} ms"
+        return f"{valor:.3f}".replace(".", ",")
+    return f"{valor / 1000:.1f} s".replace(".", ",") if valor >= 1000 else f"{valor:.0f} ms"
 
 
 def cmd_lighthouse(pasta):
@@ -268,10 +271,11 @@ def cmd_lighthouse(pasta):
     for a in (ler_json(res) or []) if res.exists() else []:
         if a.get("passed"):
             continue
-        chave = a.get("name") if a.get("auditProperty") is None else a.get("auditId")
-        chave = a.get("auditId") if not str(chave).startswith("categories") and a.get("auditId") else chave
-        if a.get("auditId") == "categories" or str(a.get("auditProperty", "")).startswith(("performance", "accessibility", "best-practices", "seo")) and a.get("auditId") == "categories":
+        # Notas de categoria vêm como auditId "categories" + auditProperty "performance" etc.
+        if a.get("auditId") == "categories":
             chave = f"categories:{a.get('auditProperty')}"
+        else:
+            chave = a.get("auditId") or a.get("name")
         nome = NOMES.get(chave, a.get("auditTitle") or chave)
         estourados.append((nome, fmt(chave, a.get("actual")), fmt(chave, a.get("expected")), a.get("operator")))
 
@@ -287,7 +291,8 @@ def cmd_lighthouse(pasta):
     elif res.exists():
         md += ["Todas as metas do celular bateram.", ""]
     md.append("Os relatórios completos (abra o `.html` no navegador) ficam no artefato **relatorios**, no fim desta página.")
-    md.append("No computador a nota de desempenho costuma sair mais baixa aqui do que na vida real: "
+    md.append("No computador a nota de desempenho costuma sair mais baixa aqui do que na vida real "
+              "(e às vezes o teste nem termina, porque o Lighthouse acha que a página travou): "
               "o servidor do GitHub não tem placa de vídeo e o fundo animado pesa mais nele. A meta que vale é a do celular.")
     resumo("\n".join(md))
     return 1 if estourados else 0

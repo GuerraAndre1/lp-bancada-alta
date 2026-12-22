@@ -92,9 +92,20 @@ jobs:
         continue-on-error: true
         run: python3 "$FERRAMENTAS/relatorio.py" arquivos
 
+      - name: Segredos vazados (gitleaks)
+        id: segredos
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
       - name: Lighthouse no celular (3 vezes, com metas)
         id: lighthouse
         continue-on-error: true
+        timeout-minutes: 10
         run: |
           code=0
           "$FERRAMENTAS/node_modules/.bin/lhci" autorun || code=$?
@@ -104,6 +115,7 @@ jobs:
       - name: Lighthouse no computador (1 vez, só informativo)
         id: lighthouse-pc
         continue-on-error: true
+        timeout-minutes: 6
         run: |
           "$FERRAMENTAS/node_modules/.bin/lhci" collect --settings.preset=desktop --numberOfRuns=1
           "$FERRAMENTAS/node_modules/.bin/lhci" upload --outputDir=relatorios/lighthouse-computador
@@ -115,20 +127,11 @@ jobs:
       - name: Acessibilidade e erros de JavaScript (axe-core)
         id: acessibilidade
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
           for _ in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:8080/index.html && break; sleep 0.5; done
           node "$FERRAMENTAS/acessibilidade.mjs" http://127.0.0.1:8080
-
-      - name: Segredos vazados (gitleaks)
-        id: segredos
-        continue-on-error: true
-        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_VERSION: 8.30.1
-          GITLEAKS_ENABLE_COMMENTS: "false"
-          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
 
       - name: Guardar os relatórios (artefato "relatorios")
         if: ${{ !cancelled() }}
@@ -138,6 +141,7 @@ jobs:
           path: relatorios/
           retention-days: 14
           if-no-files-found: ignore
+          overwrite: true # se alguém clicar em "Re-run", substitui o da tentativa anterior
 
       - name: Resumo geral
         if: ${{ !cancelled() }}
@@ -172,10 +176,10 @@ jobs:
           linha "CSS sem erro (stylelint)" "$CSS"
           linha "Links e âncoras internas (lychee)" "$LINKS"
           linha "Arquivos faltando ou pesados" "$ARQUIVOS"
+          linha "Segredos vazados: senhas, tokens, chaves (gitleaks)" "$SEGREDOS"
           linha "Lighthouse no celular: metas de velocidade, acessibilidade e SEO" "$LIGHTHOUSE"
           linha "Lighthouse no computador (informativo)" "$LIGHTHOUSE_PC"
           linha "Acessibilidade e erros de JavaScript (axe-core)" "$ACESSIBILIDADE"
-          linha "Segredos vazados: senhas, tokens, chaves (gitleaks)" "$SEGREDOS"
           {
             echo
             echo "Nada disso bloqueia o site: o GitHub Pages publica do mesmo jeito."

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Ferramentas das verificacoes automaticas da LP. So rodam no GitHub Actions; o site nao usa nada daqui.",
+  "description": "Ferramentas das verificações automáticas da LP. Só rodam no GitHub Actions; o site não usa nada daqui.",
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.18.0",

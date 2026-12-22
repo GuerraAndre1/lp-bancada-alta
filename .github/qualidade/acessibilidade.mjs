@@ -10,7 +10,8 @@ import { chromium } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 
 const base = (process.argv[2] || "http://127.0.0.1:8080").replace(/\/$/, "");
-const paginas = ["index.html", "privacidade.html", "termos.html"];
+// PAGINAS=termos.html node ... testa só uma página (útil pra rodar no computador)
+const paginas = (process.env.PAGINAS || "index.html,privacidade.html,termos.html").split(",");
 const telas = {
   celular: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   computador: { viewport: { width: 1440, height: 900 } },
@@ -36,7 +37,10 @@ for (const [tela, cfg] of Object.entries(telas)) {
     const page = await ctx.newPage();
     const errosJs = [];
     page.on("pageerror", (e) => errosJs.push(e.message));
-    page.on("console", (m) => { if (m.type() === "error") errosJs.push(m.text()); });
+    // "Failed to load resource" já aparece abaixo com o nome do arquivo, então não repete aqui.
+    page.on("console", (m) => {
+      if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) errosJs.push(m.text());
+    });
     page.on("requestfailed", (r) => {
       if (r.url().startsWith(base)) errosJs.push(`Não carregou: ${r.url().slice(base.length + 1)} (${r.failure()?.errorText})`);
     });
