@@ -8,17 +8,23 @@
   var largo = function () { return window.innerWidth >= 760; };
   var brl = function (v) { return "R$ " + Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
 
+  /* ---------- segurança: a chave do editor (editar.html) não fica ao alcance do Pixel/GA ----------
+     Se a LP abrir na mesma aba em que o editor foi usado, apaga a chave guardada antes de carregar qualquer script de fora.
+     Dentro da prévia do editor (iframe) não apaga. */
+  if (window.top === window.self) { try { sessionStorage.removeItem("gg-editor-chave"); } catch (e) {} }
+
   /* ---------- checkout: mesmo link em todos os botões, levando as UTMs do anúncio ---------- */
   function linkCheckout() {
     var url = String(C.checkout || "").trim();
     if (!url) return "";
     try {
       var destino = new URL(url, location.href);
+      if (destino.protocol !== "https:") return ""; // só aceita link https (nada de javascript: ou http:)
       new URLSearchParams(location.search).forEach(function (v, k) {
         if (/^(utm_|src$|sck$|fbclid$|gclid$)/.test(k) && !destino.searchParams.has(k)) destino.searchParams.set(k, v);
       });
       return destino.toString();
-    } catch (e) { return url; }
+    } catch (e) { return ""; }
   }
   var checkout = linkCheckout();
   $$("[data-checkout]").forEach(function (a) {
@@ -47,24 +53,31 @@
     if (!box || !u) return;
     var m, iframe = function (src) {
       var f = document.createElement("iframe");
+      // tela cheia pelo allowfullscreen (o mesmo do código oficial do YouTube; funciona em todo navegador, inclusive Safari)
       f.src = src; f.title = "Vídeo de apresentação do curso"; f.allowFullscreen = true;
-      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
       f.referrerPolicy = "strict-origin-when-cross-origin";
       tela.innerHTML = ""; tela.appendChild(f);
     };
     box.hidden = false;
     if ((m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/))) {
       var id = m[1];
-      tela.innerHTML = '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' +
+      tela.innerHTML = '<img src="https://i.ytimg.com/vi/' + id + '/hqdefault.jpg" alt="" loading="lazy">' +
         '<button class="vsl-play" type="button" aria-label="Assistir ao vídeo"><span></span></button>';
+      var capa = tela.querySelector("img");
+      capa.addEventListener("error", function () { capa.remove(); });
       tela.querySelector("button").addEventListener("click", function () {
         iframe("https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1");
       });
-    } else if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/))) {
-      iframe("https://player.vimeo.com/video/" + m[1] + "?title=0&byline=0&portrait=0");
+    } else if ((m = u.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\da-f]+)|.*[?&]h=([\da-f]+))?/i))) {
+      // vídeo "não listado" do Vimeo tem um código depois do número (vimeo.com/123/abc): o player precisa dele no h=
+      var h = m[2] || m[3];
+      iframe("https://player.vimeo.com/video/" + m[1] + "?title=0&byline=0&portrait=0" + (h ? "&h=" + h : ""));
     } else if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u)) {
-      tela.innerHTML = '<video src="' + u + '" controls playsinline preload="metadata"></video>';
-    } else if (/^https?:\/\//i.test(u)) {
+      var vid = document.createElement("video");
+      vid.src = u; vid.controls = true; vid.playsInline = true; vid.preload = "metadata";
+      tela.innerHTML = ""; tela.appendChild(vid);
+    } else if (/^https:\/\//i.test(u)) {
       iframe(u);
     } else {
       box.hidden = true;
