@@ -52,7 +52,7 @@ p, h1, h2, h3 { margin: 0; }
 .fundo-grade, .fundo-vinheta, #feixes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 .fundo-grade { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 64px 64px; }
 .fundo-vinheta { background: radial-gradient(ellipse at 50% 0%, transparent 0%, oklch(0.15 0.012 45 / 0.25) 60%, oklch(0.15 0.012 45 / 0.7) 100%); }
-/* o canvas é desenhado em 10% do tamanho; todo o desfoque vem daqui (antes parte vinha de um blur no canvas, que pesava) */
+/* o canvas é desenhado em 10% do tamanho; o desfoque dos feixes é este blur (o main.js lê esse valor e, quando o navegador deixa, desfoca dentro do canvas, que é mais leve) */
 #feixes { width: 100%; height: 100%; filter: blur(40px); }
 .pagina { position: relative; z-index: 1; overflow-x: clip; }
 .secao-portfolio { overflow-x: clip; }
