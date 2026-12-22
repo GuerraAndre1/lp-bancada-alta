@@ -23,6 +23,7 @@
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --pad-x: 24px;
   --sec-y: clamp(56px, 8vw, 96px);
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,13 +41,19 @@ p, h1, h2, h3 { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hl { color: var(--accent); }
-.ok { color: var(--success); }
+/* "Pular para o conteúdo": só aparece quando recebe o foco pelo teclado */
+.pular { position: fixed; top: 10px; left: 10px; z-index: 200; padding: 10px 16px; border-radius: 4px; background: var(--accent); color: var(--bg); font-weight: 700; font-size: 14px; transform: translateY(-160%); }
+.pular:focus, .pular:focus-visible { transform: none; outline: 2px solid var(--text); outline-offset: 2px; }
+.pular:hover { color: var(--bg); }
+#conteudo { scroll-margin-top: 64px; }
+#conteudo:focus { outline: none; }
 
 /* ---------- fundo ---------- */
 .fundo-grade, .fundo-vinheta, #feixes { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
 .fundo-grade { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 64px 64px; }
 .fundo-vinheta { background: radial-gradient(ellipse at 50% 0%, transparent 0%, oklch(0.15 0.012 45 / 0.25) 60%, oklch(0.15 0.012 45 / 0.7) 100%); }
-#feixes { width: 100%; height: 100%; filter: blur(14px); }
+/* o canvas é desenhado em 10% do tamanho; o desfoque dos feixes é este blur (o main.js lê esse valor e, quando o navegador deixa, desfoca dentro do canvas, que é mais leve) */
+#feixes { width: 100%; height: 100%; filter: blur(40px); }
 .pagina { position: relative; z-index: 1; overflow-x: clip; }
 .secao-portfolio { overflow-x: clip; }
 
@@ -63,7 +70,14 @@ p, h1, h2, h3 { margin: 0; }
 h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.18; text-wrap: balance; }
 .sub { font-size: 17px; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
 .nota { font-size: 14.5px; line-height: 1.6; color: var(--text-dim); text-wrap: pretty; }
+/* link no meio do texto: sublinhado, pra não depender só da cor (acessibilidade) */
+.sub a, .nota a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; }
+@media (max-width: 760px) {
+  /* celular: blocos um pouco mais juntos e subtítulo em 16px (a página fica mais curta sem perder leitura) */
+  :root { --sec-y: 48px; }
+  .sub { font-size: 16px; }
+}
 
 /* ---------- botões ---------- */
 .btn {
@@ -75,6 +89,8 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 700; letter-spacing: -0.0
   transition: background-position .6s ease, filter .2s ease;
 }
 .btn:hover { background-position: right center; filter: brightness(1.05); color: var(--bg); }
+/* contorno claro no foco: o azul do contorno padrão some no brilho azul do botão */
+.btn:focus-visible { outline-color: var(--text); }
 .btn-peq { font-size: 14px; padding: 10px 18px; box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 50%, transparent); }
 .btn-largo { display: flex; width: 100%; font-size: 18px; }
 
@@ -487,7 +503,8 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .doc h2 { font-size: 20px; margin: 32px 0 10px; text-align: left; }
 .doc p, .doc li { font-size: 15.5px; line-height: 1.7; color: var(--text-secondary); }
 .doc p + p { margin-top: 10px; }
-.doc ul { padding-left: 20px; }
+.doc ul { padding-left: 20px; margin: 10px 0 0; }
+.doc li + li { margin-top: 6px; }
 .doc .voltar { display: inline-block; margin-bottom: 28px; font-weight: 600; }
 
 /* ---------- responsivo ---------- */
@@ -530,6 +547,8 @@ details[open] > summary .mais { transform: rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* vale pra qualquer animação ou transição da página, inclusive as que forem criadas depois */
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .cometa::before { animation: none; }
   .carta { transition: none; }
   .marcas-trilho { animation: none; }
