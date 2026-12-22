@@ -11,7 +11,7 @@ window.LP = {
   video: "",
 
   // Contato do rodapé: WhatsApp (só números, com DDD), e-mail ou um link.
-  contato: "",
+  contato: "ggcustomm@gmail.com",
 
   // Rastreamento para o tráfego pago (vazio = desligado)
   metaPixel: "",   // ID do Pixel da Meta, só números
