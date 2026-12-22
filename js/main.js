@@ -154,7 +154,9 @@
   (function () {
     var pilha = $("#pilha");
     if (!pilha) return;
-    var cartas = $$(".carta", pilha), n = cartas.length, ativo = 0, arr = { on: false, x: 0, dx: 0 };
+    // moveu: a pessoa arrastou (com mouse ou dedo). O click que o navegador dispara ao soltar
+    // não pode desfazer o arrasto; só zera no próximo pointerdown.
+    var cartas = $$(".carta", pilha), n = cartas.length, ativo = 0, arr = { on: false, x: 0, dx: 0, moveu: false };
     var contador = $("#contador");
     function desloc(i) { var raw = i - ativo, alt = raw > 0 ? raw - n : raw + n; return Math.abs(alt) < Math.abs(raw) ? alt : raw; }
     function desenhar() {
@@ -175,18 +177,24 @@
       contador.textContent = String(ativo + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
     }
     function ir(i) { ativo = ((i % n) + n) % n; desenhar(); }
-    cartas.forEach(function (c, i) { c.addEventListener("click", function () { if (i !== ativo && Math.abs(arr.dx) < 5) ir(i); }); });
+    cartas.forEach(function (c, i) { c.addEventListener("click", function () { if (i !== ativo && !arr.moveu) ir(i); }); });
     $("#pilha-ant").addEventListener("click", function () { ir(ativo - 1); });
     $("#pilha-prox").addEventListener("click", function () { ir(ativo + 1); });
-    pilha.addEventListener("pointerdown", function (e) { arr.on = true; arr.x = e.clientX; arr.dx = 0; });
-    pilha.addEventListener("pointermove", function (e) { if (!arr.on) return; arr.dx = e.clientX - arr.x; if (Math.abs(arr.dx) > 4) desenhar(); });
+    pilha.addEventListener("pointerdown", function (e) {
+      if (e.button) return; // só o botão principal (ou o dedo)
+      arr.on = true; arr.x = e.clientX; arr.dx = 0; arr.moveu = false;
+    });
+    pilha.addEventListener("pointermove", function (e) {
+      if (!arr.on) return;
+      arr.dx = e.clientX - arr.x;
+      if (Math.abs(arr.dx) > 4) { arr.moveu = true; desenhar(); }
+    });
     function soltar() {
       if (!arr.on) return;
       arr.on = false;
       var dx = arr.dx;
       if (dx > 60) ativo = (ativo - 1 + n) % n; else if (dx < -60) ativo = (ativo + 1) % n;
       arr.dx = 0; desenhar();
-      setTimeout(function () { arr.dx = 0; }, 0);
     }
     ["pointerup", "pointercancel", "pointerleave"].forEach(function (t) { pilha.addEventListener(t, soltar); });
     pilha.addEventListener("keydown", function (e) {

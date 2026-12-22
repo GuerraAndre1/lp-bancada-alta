@@ -199,20 +199,39 @@ h1 { font-size: clamp(32px, 4.2vw, 50px); font-weight: 700; letter-spacing: -0.0
 
 /* ---------- módulos ---------- */
 .modulos { max-width: 880px; margin: 0 auto; display: grid; gap: 12px; }
-.modulo-item { overflow: hidden; }
+.modulo-item { overflow: hidden; transition: border-color .2s ease; }
+.modulo-item[open] { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 .modulo-item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: clamp(10px, 2vw, 16px); padding: 20px clamp(16px, 3vw, 24px); }
 .modulo-item summary::-webkit-details-marker { display: none; }
-.modulo-item .n { font-size: 26px; font-weight: 700; color: var(--border-strong); line-height: 1; }
+/* o card tem overflow: hidden, então o contorno de foco fica por dentro */
+.modulo-item summary:focus-visible { outline-offset: -3px; border-radius: 12px; }
+.modulo-item .n { font-size: 26px; font-weight: 700; color: oklch(0.52 0.012 45); line-height: 1; font-variant-numeric: tabular-nums; }
+.modulo-item[open] .n { color: var(--accent); }
 .modulo-item .t { display: flex; flex-direction: column; gap: 3px; }
 .modulo-item .t b { font-size: 17px; font-weight: 600; line-height: 1.3; color: var(--text); }
 .modulo-item .t small { font-size: 13.5px; color: var(--text-dim); line-height: 1.4; }
 .mais { color: var(--accent); font-size: 24px; line-height: 1; transition: transform .2s ease; }
+/* o "+" dos módulos vira um botão redondo: fica claro que dá pra abrir */
+.modulo-item .mais { width: 34px; height: 34px; padding: 6px; box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); transition: transform .2s ease, background .2s ease; }
+@media (hover: hover) {
+  .modulo-item:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .modulo-item summary:hover .mais { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+}
 details[open] > summary .mais { transform: rotate(45deg); }
 .aulas { list-style: none; margin: 0; padding: 0 clamp(16px, 3vw, 24px) 18px clamp(16px, 8vw, 84px); }
 .aulas li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
 .aulas li small { font-size: 13px; color: var(--text-dim); white-space: nowrap; }
 .aulas li.destaque { color: var(--text); }
 .aulas li.destaque small { color: var(--accent); }
+@media (max-width: 760px) {
+  .modulo-item summary { grid-template-columns: 30px 1fr auto; gap: 10px; padding: 16px; }
+  .modulo-item .n { font-size: 22px; }
+  .modulo-item .mais { width: 32px; height: 32px; }
+  /* aula e número na mesma linha (antes o número ia numa linha só dele) */
+  .aulas { padding: 0 16px 12px 56px; }
+  .modulos .aulas li { flex-direction: row; gap: 12px; padding: 10px 0; font-size: 14px; }
+  .aulas li small { font-size: 12px; padding-top: 1px; }
+}
 
 /* ---------- case ---------- */
 .case-passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -233,7 +252,8 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .extrato-frase { text-align: center; margin-top: 16px; font-size: 19px; font-weight: 700; color: var(--accent); }
 
 /* ---------- portfólio ---------- */
-.pilha { position: relative; height: 380px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* isolation: o z-index das cartas fica só dentro da pilha (sem isso elas passavam por cima do topo fixo) */
+.pilha { position: relative; isolation: isolate; height: 340px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .pilha-luz { position: absolute; inset-inline: 0; top: 24px; margin: 0 auto; height: 190px; width: 70%; border-radius: 999px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); filter: blur(20px); pointer-events: none; }
 .carta { position: absolute; left: 50%; bottom: 0; width: 220px; height: 280px; margin-left: -110px; border-radius: 14px; overflow: hidden; border: 4px solid var(--border-strong); background: var(--bg2); box-shadow: 0 20px 50px rgba(0,0,0,0.45); transition: transform .45s cubic-bezier(.22,1,.36,1), opacity .3s ease; cursor: pointer; }
 .carta.ativa { border-color: var(--accent); cursor: grab; }
@@ -242,6 +262,10 @@ details[open] > summary .mais { transform: rotate(45deg); }
 .seta { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-strong); background: var(--bg2); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; }
 .seta:hover { border-color: var(--accent); color: var(--accent); }
 .contador { min-width: 76px; text-align: center; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  /* menos vão em cima das cartas (vence o .pilha { height: 340px } do @media do fim do arquivo) */
+  .secao-portfolio .pilha { height: 300px; }
+}
 
 /* ---------- oferta ---------- */
 .oferta { max-width: 700px; margin: 0 auto; overflow: hidden; border-color: var(--border-strong); }

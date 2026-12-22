@@ -262,10 +262,10 @@
     <div class="cabeca">
       <span class="etiqueta">O conteúdo</span>
       <h2>6 módulos, <span class="hl">do hardware à venda</span></h2>
-      <p class="sub">44 aulas curtas, mais os episódios do case. Toque no módulo pra ver as aulas.</p>
+      <p class="sub">44 aulas curtas, mais os episódios do case. Abra um módulo pra ver as aulas.</p>
     </div>
     <div class="modulos">
-      <details class="modulo-item card" open="">
+      <details class="modulo-item card" name="modulos" open="">
         <summary><span class="n">01</span><span class="t"><b>O Desmistificador de Hardware</b><small>Do zero: peças, compatibilidade, montagem e testes</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Boas-vindas e o mapa do método<small>Aula 1.1</small></li>
@@ -278,7 +278,7 @@
           <li>Primeiro boot, BIOS e testes<small>Aula 1.8</small></li>
         </ul>
       </details>
-      <details class="modulo-item card">
+      <details class="modulo-item card" name="modulos">
         <summary><span class="n">02</span><span class="t"><b>O Mago das Compras</b><small>Comprar abaixo do preço, com o buscador e o canal de ofertas</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Onde estão as ofertas: grupos, lojas, lives e marketplaces<small>Aula 2.1</small></li>
@@ -290,7 +290,7 @@
           <li>Comprar sem tirar do bolso: encomenda com sinal<small>Aula 2.7</small></li>
         </ul>
       </details>
-      <details class="modulo-item card">
+      <details class="modulo-item card" name="modulos">
         <summary><span class="n">03</span><span class="t"><b>Customização High-End</b><small>PC temático, que vende por desejo e não por preço</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Por que PC custom vende mais caro<small>Aula 3.1</small></li>
@@ -301,7 +301,7 @@
           <li>Fotografar a máquina<small>Aula 3.6</small></li>
         </ul>
       </details>
-      <details class="modulo-item card">
+      <details class="modulo-item card" name="modulos">
         <summary><span class="n">04</span><span class="t"><b>Operação Solidez</b><small>Venda, entrega, garantia, pós-venda e MEI</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Onde vender: OLX, Marketplace, Mercado Livre e Instagram<small>Aula 4.1</small></li>
@@ -315,7 +315,7 @@
           <li>Quando sair do MEI<small>Aula 4.9</small></li>
         </ul>
       </details>
-      <details class="modulo-item card">
+      <details class="modulo-item card" name="modulos">
         <summary><span class="n">05</span><span class="t"><b>Presença e Conteúdo</b><small>A agência de um homem só: marca, perfil, conteúdo e edição</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Sua marca com IA<small>Aula 5.1</small></li>
@@ -328,7 +328,7 @@
           <li>Comunidade: de seguidor a cliente<small>Aula 5.8</small></li>
         </ul>
       </details>
-      <details class="modulo-item card">
+      <details class="modulo-item card" name="modulos">
         <summary><span class="n">06</span><span class="t"><b>Tráfego e Captação</b><small>Anúncio pago na sua cidade, parcerias e empresas</small></span><svg class="mais" width="22" height="22"><use href="#i-mais"></use></svg></summary>
         <ul class="aulas">
           <li>Como funciona o anúncio pago<small>Aula 6.1</small></li>
@@ -340,7 +340,6 @@
         </ul>
       </details>
     </div>
-    <p class="nota etapas-rodape">E mais o <a href="#case">Case do zero à venda</a>: a gravação completa de uma máquina, da compra das peças à venda.</p>
   </div>
 </section>
 
@@ -350,23 +349,23 @@
     <div class="cabeca">
       <span class="etiqueta">Case real</span>
       <h2>Do zero à venda: <span class="hl">um caso real</span>, da compra das peças até a venda!</h2>
-      <p class="sub">Você acompanha um processo inteiro, etapa por etapa: a compra das peças usando o buscador, a montagem, a customização, a criação de conteúdo do PC montado, o anúncio, a venda e o pós-venda. No final, o extrato: quanto custou, por quanto vendeu e quanto sobrou.</p>
+      <p class="sub">Você acompanha cada etapa: a compra no buscador, a montagem, a customização, o conteúdo, o anúncio, a venda e o pós-venda. No fim, o extrato: quanto custou, por quanto vendeu e quanto sobrou.</p>
     </div>
-    <div class="case-passos">
+    <div class="case-passos" tabindex="0" role="group" aria-label="As 3 etapas do case">
       <div class="case-passo card">
         <div class="case-foto"><img src="assets/case-compra.webp" alt="Caixas das peças compradas: placas de vídeo, gabinetes, water cooler e placa-mãe" width="800" height="1000" loading="lazy"></div>
-        <div class="leg"><span class="num">1</span><div><b>A compra</b><span>Peças achadas no buscador, abaixo da média de 90 dias</span></div></div>
+        <div class="leg"><span class="num">1</span><div><b>A compra</b><span>Peças garimpadas no buscador, de olho na média de 90 dias</span></div></div>
       </div>
       <div class="case-passo card">
-        <div class="case-foto"><img src="assets/case-montagem.webp" alt="Gabinete vazio na bancada, no começo da montagem" width="800" height="1000" loading="lazy"></div>
-        <div class="leg"><span class="num">2</span><div><b>A montagem e a customização</b><span>Da bancada à máquina temática</span></div></div>
+        <div class="case-foto"><img src="assets/case-montagem.webp" alt="Gabinete verde-água vazio na bancada, no começo da montagem" width="800" height="1000" loading="lazy"></div>
+        <div class="leg"><span class="num">2</span><div><b>A montagem e a customização</b><span>Da bancada à máquina pronta pra vender</span></div></div>
       </div>
       <div class="case-passo card">
         <div class="case-foto"><img src="assets/portfolio/p03.webp" alt="PC gamer preto com iluminação azul, pronto pra venda" width="310" height="552" loading="lazy" style="object-position: 50% 53%"></div>
         <div class="leg"><span class="num">3</span><div><b>A venda e o pós-venda</b><span>Anúncio, negociação, entrega e garantia</span></div></div>
       </div>
     </div>
-    <p class="deslize-dica" aria-hidden="true">Deslize pro lado<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></p>
+    <p class="deslize-dica" aria-hidden="true">Deslize pro lado · 3 fotos<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></p>
     <div id="extrato" class="extrato card" hidden="">
       <h3>O extrato da máquina</h3>
       <div class="extrato-linha"><span>Peças</span><b id="ex-pecas"></b></div>
@@ -384,30 +383,30 @@
     <div class="cabeca">
       <span class="etiqueta">Portfólio</span>
       <h2>Máquinas que eu <span class="hl">já montei</span></h2>
-      <p class="sub">Arraste pro lado ou use as setas.</p>
+      <p class="sub">Eu sou o André, da GG.Custom.</p>
     </div>
-    <div id="pilha" class="pilha" tabindex="0" aria-roledescription="carrossel" aria-label="Fotos de PCs montados pela GG.Custom">
+    <div id="pilha" class="pilha" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Fotos de PCs montados pela GG.Custom">
       <div class="pilha-luz"></div>
-      <div class="carta"><img src="assets/portfolio/p01.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img src="assets/portfolio/p02.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img src="assets/portfolio/p03.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p04.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p05.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p06.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p07.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p08.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p09.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p10.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p11.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p12.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p13.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p14.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p15.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p16.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p17.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img data-src="assets/portfolio/p18.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img src="assets/portfolio/p19.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
-      <div class="carta"><img src="assets/portfolio/p20.webp" alt="PC montado pela GG.Custom" draggable="false"></div>
+      <div class="carta"><img src="assets/portfolio/p01.webp" alt="PC de gabinete preto com water cooler branco, fans em roxo e rosa e um boneco do Aang" draggable="false" loading="lazy"></div>
+      <div class="carta"><img src="assets/portfolio/p02.webp" alt="PC de gabinete branco com fans em azul e roxo, numa mesa de madeira" draggable="false" loading="lazy"></div>
+      <div class="carta"><img src="assets/portfolio/p03.webp" alt="PC de gabinete preto com fans em azul" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p04.webp" alt="PC de gabinete branco com fans em rosa e lilás e placa de vídeo branca" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p05.webp" alt="Interior de PC com fans em ciano e cabos vermelhos" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p06.webp" alt="PC de gabinete verde-água com fans em roxo e rosa" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p07.webp" alt="PC temático de Star Wars, com stormtrooper, R2-D2 e uma nave entre os fans coloridos" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p08.webp" alt="PC branco com tema de gelo: decoração branca imitando estalactites" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p09.webp" alt="PC de gabinete branco com fans em azul-claro" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p10.webp" alt="PC de gabinete cinza com fans coloridos" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p11.webp" alt="PC de gabinete branco com iluminação branca e azul" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p12.webp" alt="PC de gabinete branco com iluminação azul, fotografado no escuro" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p13.webp" alt="Interior de PC branco com water cooler branco e fans em rosa e verde-água" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p14.webp" alt="PC de gabinete preto com fans em azul e placa de vídeo preta" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p15.webp" alt="Detalhe de placa de vídeo branca com fans em rosa e lilás" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p16.webp" alt="Interior de PC com water cooler branco e fans brancos em lilás" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p17.webp" alt="Detalhe do PC com tema de gelo, com fans em azul" draggable="false" loading="lazy"></div>
+      <div class="carta"><img data-src="assets/portfolio/p18.webp" alt="Interior de PC com cooler AMD iluminado e fans coloridos" draggable="false" loading="lazy"></div>
+      <div class="carta"><img src="assets/portfolio/p19.webp" alt="Interior de PC branco com placa de vídeo branca e fans em azul" draggable="false" loading="lazy"></div>
+      <div class="carta"><img src="assets/portfolio/p20.webp" alt="Outro ângulo do PC de Star Wars, com o stormtrooper e o R2-D2" draggable="false" loading="lazy"></div>
     </div>
     <div class="pilha-ctrl">
       <button id="pilha-ant" class="seta" type="button" aria-label="Máquina anterior"><svg width="16" height="16" viewBox="0 0 18 14" fill="none"><path d="M11 1 4 7l7 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
