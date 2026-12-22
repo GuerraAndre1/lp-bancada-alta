@@ -2,6 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<!-- Segurança do editor. A prévia (iframe srcdoc) herda esta CSP: lá só rodam os scripts do próprio site, sem Pixel nem Analytics.
+     O sha256 libera só o script que o js/editar.js põe na prévia pra desligar Pixel/GA. Se esse texto mudar, recalcule:
+     printf '%s' 'window.LP=window.LP||{};LP.metaPixel="";LP.ga4="";' | openssl dgst -sha256 -binary | base64 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Frp7xPytagVPdzfK1hxYGs1LhWvpjQl5xbb/Dnhf6CM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com; font-src 'self'; media-src 'self' https:; connect-src 'self' https://api.github.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://*.pandavideo.com.br; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Editar LP · GG.Custom</title>
@@ -13,7 +18,10 @@
 :root { --bg: #141110; --bg2: #1d1918; --bd: #332d2a; --tx: #f3f0ea; --tx2: #b9b2a8; --ac: #4ea8d9; --ok: #7fe3ae; --erro: #ff8a7a; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); font: 400 14px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; }
-.barra { height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--bd); }
+/* barra em cima e a página embaixo ocupando o resto (a barra pode ter 2 linhas no celular) */
+body { display: flex; flex-direction: column; }
+@supports (height: 100dvh) { body { height: 100dvh; } }
+.barra { flex: none; min-height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--bd); }
 .barra img { width: 24px; height: 27px; }
 .titulo { font-weight: 700; white-space: nowrap; }
 .titulo span { color: var(--ac); }
@@ -26,12 +34,12 @@ html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); fon
 .btn:hover { border-color: #4a423e; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-forte { background: var(--ac); border-color: var(--ac); color: #0c0a09; }
-.palco { height: calc(100% - 56px); display: flex; justify-content: center; background: #0c0a09; }
+.palco { flex: 1; min-height: 0; display: flex; justify-content: center; background: #0c0a09; }
 #quadro { width: 100%; height: 100%; border: 0; background: var(--bg); }
 .celular #quadro { width: 390px; border-left: 1px solid var(--bd); border-right: 1px solid var(--bd); }
-.fundo-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: grid; place-items: center; padding: 16px; }
+.fundo-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: grid; padding: 16px; overflow-y: auto; }
 .fundo-modal[hidden] { display: none; }
-.modal { width: min(520px, 100%); background: var(--bg); border: 1px solid var(--bd); border-radius: 14px; padding: 22px; }
+.modal { margin: auto; width: min(520px, 100%); background: var(--bg); border: 1px solid var(--bd); border-radius: 14px; padding: 22px; }
 .modal h2 { margin: 0 0 6px; font-size: 18px; }
 .modal p { margin: 0 0 12px; color: var(--tx2); }
 .modal ol { margin: 0 0 14px; padding-left: 20px; color: var(--tx2); }
@@ -42,7 +50,19 @@ html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); fon
 .modal label { display: flex; gap: 8px; align-items: center; color: var(--tx2); font-size: 13px; margin-bottom: 16px; }
 .modal .acoes { display: flex; gap: 10px; justify-content: flex-end; }
 .modal .erro { color: var(--erro); min-height: 1em; }
-@media (max-width: 900px) { .dica { display: none; } }
+/* tela estreita: a mensagem (Publicado!, erros) desce pra uma segunda linha em vez de sumir */
+@media (max-width: 900px) {
+  .barra { flex-wrap: wrap; row-gap: 6px; padding: 8px 12px; }
+  .dica { order: 10; flex-basis: 100%; white-space: normal; }
+  .alterna { margin-left: auto; }
+}
+/* celular: a própria tela já é de celular, então sai o seletor Computador/Celular e o nome; os botões cabem numa linha */
+@media (max-width: 600px) {
+  .barra { gap: 8px; }
+  .titulo, .alterna { display: none; }
+  #descartar { margin-left: auto; }
+  .btn { padding: 9px 11px; }
+}
 </style>
 </head>
 <body>
@@ -63,15 +83,16 @@ html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); fon
 <div class="fundo-modal" id="modal" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <h2 id="modal-titulo">Conectar ao GitHub</h2>
-    <p>É só na primeira vez. O editor precisa de uma chave sua pra salvar no repositório da LP.</p>
+    <p>O editor precisa de uma chave sua pra salvar no repositório da LP. Por segurança, ela fica só nesta aba: abriu o editor de novo, cola de novo. Guarde a chave num gerenciador de senhas.</p>
     <ol>
       <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
       <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e marque <b>lp-bancada-alta</b>.</li>
       <li>Em <b>Permissions → Repository permissions</b>, ponha <b>Contents</b> em <b>Read and write</b>.</li>
+      <li>Em <b>Expiration</b>, escolha <b>30 days</b>. Quando vencer, é só criar outra.</li>
       <li>Clique em <b>Generate token</b>, copie e cole aqui.</li>
     </ol>
     <input type="password" id="chave" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
-    <label><input type="checkbox" id="lembrar"> Lembrar neste navegador</label>
+    <label><input type="checkbox" id="lembrar"> Lembrar até fechar esta aba</label>
     <p class="erro" id="modal-erro"></p>
     <div class="acoes">
       <button class="btn" type="button" id="cancelar">Cancelar</button>
@@ -80,229 +101,6 @@ html, body { margin: 0; height: 100%; background: #0c0a09; color: var(--tx); fon
   </div>
 </div>
 
-<script>
-/* Editor visual da LP: abre a página de verdade, deixa clicar e editar os textos (o estilo continua o mesmo)
-   e salva o index.html no GitHub, que publica o site sozinho. Só mexe em texto: layout, cores e imagens ficam iguais. */
-(function () {
-  "use strict";
-  var REPO = "GuerraAndre1/lp-bancada-alta", ARQ = "index.html", RAMO = "main";
-  var API = "https://api.github.com/repos/" + REPO + "/contents/" + ARQ;
-  var CHAVE_SALVA = "gg-editor-chave";
-  var PULA = { SCRIPT: 1, STYLE: 1, SVG: 1, TEMPLATE: 1, NOSCRIPT: 1, VIDEO: 1, CANVAS: 1, SELECT: 1, TEXTAREA: 1, IFRAME: 1, PICTURE: 1 };
-  var CSS_EDICAO = "[data-ed]{cursor:text;border-radius:3px}" +
-    "[data-ed]:hover{outline:1px dashed rgba(78,168,217,.8);outline-offset:3px}" +
-    "[data-ed].ed-mudou{outline:1px solid #7fe3ae;outline-offset:3px}" +
-    "[data-ed]:focus{outline:2px solid #4ea8d9;outline-offset:3px}";
-
-  var $ = function (s) { return document.querySelector(s); };
-  var quadro = $("#quadro"), statusEl = $("#status");
-  var doc = null, fonte = "", sha = null, original = {}, mudou = {}, chave = null, modo = "pc";
-  try { chave = localStorage.getItem(CHAVE_SALVA); } catch (e) {}
-
-  function status(txt, tipo) { statusEl.textContent = txt; statusEl.className = "dica" + (tipo ? " " + tipo : ""); }
-  function qtd() { return Object.keys(mudou).length; }
-  function atualizar(msg) {
-    var n = qtd();
-    $("#descartar").disabled = $("#baixar").disabled = $("#publicar").disabled = !n;
-    if (msg) return;
-    status(n ? n + (n === 1 ? " texto alterado. Clique em Publicar quando terminar." : " textos alterados. Clique em Publicar quando terminar.")
-             : "Clique em qualquer texto pra editar. O estilo continua o mesmo. Ctrl+Z desfaz.");
-  }
-  function cabecalhos(extra) {
-    var h = { "Accept": "application/vnd.github+json" };
-    if (chave) h.Authorization = "Bearer " + chave;
-    for (var k in extra) h[k] = extra[k];
-    return h;
-  }
-  function b64ParaTexto(b64) {
-    var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-  function textoParaB64(txt) {
-    var bytes = new TextEncoder().encode(txt), s = "";
-    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(s);
-  }
-
-  // Busca a versão mais nova direto do GitHub (o site pode estar alguns minutos atrasado).
-  function lerGitHub() {
-    return fetch(API + "?ref=" + RAMO + "&t=" + Date.now(), { headers: cabecalhos(), cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("GitHub " + r.status);
-      return r.json();
-    }).then(function (j) { return { html: b64ParaTexto(j.content), sha: j.sha }; });
-  }
-
-  function carregar() {
-    status("Carregando a página…");
-    return lerGitHub().catch(function () {
-      return fetch(ARQ + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); })
-        .then(function (html) { return { html: html, sha: null }; });
-    }).then(function (v) {
-      fonte = v.html; sha = v.sha;
-      doc = new DOMParser().parseFromString(fonte, "text/html");
-      marcar();
-      original = {}; mudou = {};
-      Array.prototype.forEach.call(doc.querySelectorAll("[data-ed]"), function (el) { original[el.getAttribute("data-ed")] = el.innerHTML; });
-      desenhar();
-      atualizar();
-    }).catch(function (e) { status("Não consegui carregar a página: " + e.message, "erro"); });
-  }
-
-  // Marca como editável cada elemento que tem texto próprio (o primeiro, de fora pra dentro).
-  function marcar() {
-    var n = 0;
-    (function andar(el) {
-      Array.prototype.forEach.call(el.children, function (f) {
-        if (PULA[f.tagName.toUpperCase()] || f.hasAttribute("hidden") || f.hasAttribute("data-ed")) return;
-        var temTexto = Array.prototype.some.call(f.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
-        if (temTexto) f.setAttribute("data-ed", String(++n)); else andar(f);
-      });
-    })(doc.body);
-  }
-
-  function desenhar() {
-    var rolagem = 0;
-    try { rolagem = quadro.contentWindow.scrollY || 0; } catch (e) {}
-    var html = "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
-    // no editor, nada de Pixel/Analytics (não suja as métricas do tráfego)
-    html = html.replace(/(<script src="js\/config\.js"><\/script>)/, '$1<script>window.LP=window.LP||{};LP.metaPixel="";LP.ga4="";<\/script>');
-    html = html.replace("</head>", "<style>" + CSS_EDICAO + "</style></head>");
-    quadro.onload = function () { preparar(); try { quadro.contentWindow.scrollTo(0, rolagem); } catch (e) {} };
-    quadro.srcdoc = html;
-  }
-
-  function editavel(alvo) { return alvo && alvo.closest ? alvo.closest("[data-ed]") : null; }
-
-  function preparar() {
-    var d = quadro.contentDocument;
-    Array.prototype.forEach.call(d.querySelectorAll("[data-ed]"), function (el) {
-      try { el.contentEditable = "plaintext-only"; } catch (e) {}
-      if (el.contentEditable !== "plaintext-only") el.contentEditable = "true";
-      if (mudou[el.getAttribute("data-ed")]) el.classList.add("ed-mudou");
-    });
-    // editando, os links e o abre/fecha dos módulos não podem disparar
-    d.addEventListener("click", function (e) {
-      var t = e.target;
-      if (t.closest && t.closest("a")) e.preventDefault();
-      if (t.closest && t.closest("summary") && editavel(t)) e.preventDefault();
-    }, true);
-    d.addEventListener("keydown", function (e) {
-      var el = editavel(e.target);
-      if (!el) return;
-      if (e.key === "Enter") { e.preventDefault(); return; }
-      if (e.key === " " && el.closest("summary")) { e.preventDefault(); d.execCommand("insertText", false, " "); }
-    }, true);
-    d.addEventListener("paste", function (e) {
-      if (!editavel(e.target)) return;
-      e.preventDefault();
-      var txt = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
-      d.execCommand("insertText", false, txt.replace(/\s*\n\s*/g, " "));
-    }, true);
-    d.addEventListener("drop", function (e) { if (editavel(e.target)) e.preventDefault(); }, true);
-    d.addEventListener("input", function (e) {
-      var el = editavel(e.target);
-      if (!el) return;
-      var id = el.getAttribute("data-ed"), limpo = doc.querySelector('[data-ed="' + id + '"]');
-      if (!limpo) return;
-      limpo.innerHTML = el.innerHTML;
-      if (limpo.innerHTML === original[id]) { delete mudou[id]; el.classList.remove("ed-mudou"); }
-      else { mudou[id] = 1; el.classList.add("ed-mudou"); }
-      atualizar();
-    }, true);
-  }
-
-  function gerar() {
-    var c = doc.cloneNode(true);
-    Array.prototype.forEach.call(c.querySelectorAll("[data-ed]"), function (el) { el.removeAttribute("data-ed"); });
-    // o fim do arquivo sai sempre igual, pra não ganhar uma linha em branco a cada salvamento
-    return ("<!DOCTYPE html>\n" + c.documentElement.outerHTML).replace(/\s*<\/body>\s*<\/html>\s*$/, "\n</body>\n</html>\n");
-  }
-
-  function baixar() {
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([gerar()], { type: "text/html" }));
-    a.download = "index.html";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-  }
-
-  function publicar() {
-    if (!qtd()) return;
-    if (!chave) return abrirModal("");
-    status("Publicando…");
-    $("#publicar").disabled = true;
-    // sem o sha (página lida do site, não do GitHub), confere se ninguém mudou nada antes de salvar por cima
-    var antes = sha ? Promise.resolve(sha) : lerGitHub().then(function (v) {
-      if (v.html !== fonte) throw { msg: "A página no GitHub é mais nova do que a que você editou. Clique em Baixar pra guardar suas mudanças e recarregue o editor." };
-      return v.sha;
-    });
-    antes.then(function (s) {
-      var n = qtd();
-      return fetch(API, {
-        method: "PUT",
-        headers: cabecalhos({ "Content-Type": "application/json" }),
-        body: JSON.stringify({ message: "Textos editados no editor visual (" + n + (n === 1 ? " texto)" : " textos)"), content: textoParaB64(gerar()), sha: s, branch: RAMO })
-      });
-    }).then(function (r) {
-      if (r.status === 401) { esquecerChave(); throw { msg: "A chave não funcionou (errada ou vencida).", modal: true }; }
-      if (r.status === 403 || r.status === 404) { esquecerChave(); throw { msg: "Essa chave não tem permissão de escrita no lp-bancada-alta (Contents: Read and write).", modal: true }; }
-      if (r.status === 409) throw { msg: "A página mudou no GitHub enquanto você editava. Clique em Baixar pra guardar suas mudanças e recarregue o editor." };
-      if (!r.ok) throw { msg: "O GitHub recusou (erro " + r.status + "). Tente de novo ou use Baixar." };
-      return r.json();
-    }).then(function (j) {
-      sha = j.content.sha; fonte = gerar();
-      Array.prototype.forEach.call(doc.querySelectorAll("[data-ed]"), function (el) { original[el.getAttribute("data-ed")] = el.innerHTML; });
-      mudou = {};
-      Array.prototype.forEach.call(quadro.contentDocument.querySelectorAll(".ed-mudou"), function (el) { el.classList.remove("ed-mudou"); });
-      atualizar(true);
-      status("Publicado! O site atualiza em 1 ou 2 minutos.", "ok");
-    }).catch(function (e) {
-      atualizar(true);
-      $("#publicar").disabled = !qtd();
-      var msg = (e && e.msg) || "Sem conexão com o GitHub. Tente de novo ou use Baixar.";
-      if (e && e.modal) abrirModal(msg); else status(msg, "erro");
-    });
-  }
-
-  function esquecerChave() { chave = null; try { localStorage.removeItem(CHAVE_SALVA); } catch (e) {} }
-  function abrirModal(erro) {
-    $("#modal-erro").textContent = erro || "";
-    $("#chave").value = "";
-    $("#modal").hidden = false;
-    setTimeout(function () { $("#chave").focus(); }, 0);
-  }
-  function fecharModal() { $("#modal").hidden = true; }
-
-  $("#cancelar").addEventListener("click", function () { fecharModal(); atualizar(); });
-  $("#conectar").addEventListener("click", function () {
-    var v = $("#chave").value.trim();
-    if (!/^(github_pat_|ghp_)\w+$/.test(v)) { $("#modal-erro").textContent = "Isso não parece uma chave do GitHub (começa com github_pat_)."; return; }
-    chave = v;
-    if ($("#lembrar").checked) { try { localStorage.setItem(CHAVE_SALVA, v); } catch (e) {} }
-    fecharModal();
-    publicar();
-  });
-  $("#chave").addEventListener("keydown", function (e) { if (e.key === "Enter") $("#conectar").click(); });
-  $("#publicar").addEventListener("click", publicar);
-  $("#baixar").addEventListener("click", baixar);
-  $("#descartar").addEventListener("click", function () {
-    if (confirm("Descartar as alterações que ainda não foram publicadas?")) carregar();
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-modo]"), function (b) {
-    b.addEventListener("click", function () {
-      if (b.getAttribute("data-modo") === modo) return;
-      modo = b.getAttribute("data-modo");
-      Array.prototype.forEach.call(document.querySelectorAll("[data-modo]"), function (x) { x.classList.toggle("ativo", x === b); });
-      $("#palco").classList.toggle("celular", modo === "celular");
-      desenhar(); // redesenha pra página pegar o layout do tamanho novo, mantendo o que já foi editado
-    });
-  });
-  window.addEventListener("beforeunload", function (e) { if (qtd()) { e.preventDefault(); e.returnValue = ""; } });
-  window.__editor = { gerar: gerar, fonte: function () { return fonte; }, qtd: qtd };
-
-  carregar();
-})();
-</script>
+<script src="js/editar.js"></script>
 </body>
 </html>
