@@ -1,0 +1,194 @@
+# Verificações automáticas da LP. Só AVISAM: não publicam nada e não bloqueiam o site.
+# O GitHub Pages continua publicando sozinho a partir da branch main, como sempre.
+# Onde ver: aba Actions > "Verificações da LP" > clique na execução mais recente.
+# Explicação completa no README.md, seção "Verificações automáticas".
+name: Verificações da LP
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: # botão "Run workflow" na aba Actions, pra rodar quando quiser
+
+# Sem permissão nenhuma por padrão; o job pede só leitura.
+permissions: {}
+
+# Se chegar um commit novo enquanto a verificação anterior ainda roda, a anterior é cancelada.
+concurrency:
+  group: verificacoes-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verificar:
+    name: Qualidade e segurança
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pull-requests: read # o gitleaks lê a lista de commits do pull request
+    env:
+      FERRAMENTAS: .github/qualidade
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - name: Baixar o código (com o histórico, pro gitleaks)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Preparar o Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .github/qualidade/package-lock.json
+
+      - name: Instalar as ferramentas (versões travadas no package-lock)
+        run: |
+          npm ci --prefix "$FERRAMENTAS" --ignore-scripts --no-audit --no-fund
+          mkdir -p relatorios
+
+      - name: HTML (html-validate)
+        id: html
+        continue-on-error: true
+        run: |
+          "$FERRAMENTAS/node_modules/.bin/html-validate" \
+            --formatter "stylish,json=relatorios/html-validate.json" ./*.html || true
+          python3 "$FERRAMENTAS/relatorio.py" html relatorios/html-validate.json
+
+      - name: CSS (stylelint)
+        id: css
+        continue-on-error: true
+        run: |
+          "$FERRAMENTAS/node_modules/.bin/stylelint" "css/**/*.css" \
+            --config-basedir "$PWD/$FERRAMENTAS" \
+            --formatter json --output-file relatorios/stylelint.json 2> relatorios/stylelint-log.txt || true
+          [ -s relatorios/stylelint.json ] || cat relatorios/stylelint-log.txt
+          python3 "$FERRAMENTAS/relatorio.py" css relatorios/stylelint.json
+
+      - name: Links e âncoras internas (lychee, sem acessar sites de fora)
+        id: links
+        continue-on-error: true
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          lycheeVersion: v0.24.2
+          args: >-
+            --offline --include-fragments --no-progress
+            --root-dir "${{ github.workspace }}" --index-files index.html
+            './*.html'
+          output: relatorios/links.md
+          format: markdown
+          jobSummary: true
+          checkbox: false
+          fail: true
+          token: "" # modo offline: não precisa do token
+
+      - name: Arquivos (faltando, pesados ou sem uso)
+        id: arquivos
+        continue-on-error: true
+        run: python3 "$FERRAMENTAS/relatorio.py" arquivos
+
+      - name: Lighthouse no celular (3 vezes, com metas)
+        id: lighthouse
+        continue-on-error: true
+        run: |
+          code=0
+          "$FERRAMENTAS/node_modules/.bin/lhci" autorun || code=$?
+          cp .lighthouseci/assertion-results.json relatorios/lighthouse-celular/ 2>/dev/null || true
+          exit $code
+
+      - name: Lighthouse no computador (1 vez, só informativo)
+        id: lighthouse-pc
+        continue-on-error: true
+        run: |
+          "$FERRAMENTAS/node_modules/.bin/lhci" collect --settings.preset=desktop --numberOfRuns=1
+          "$FERRAMENTAS/node_modules/.bin/lhci" upload --outputDir=relatorios/lighthouse-computador
+
+      - name: Notas do Lighthouse
+        if: ${{ !cancelled() }}
+        run: python3 "$FERRAMENTAS/relatorio.py" lighthouse relatorios || true
+
+      - name: Acessibilidade e erros de JavaScript (axe-core)
+        id: acessibilidade
+        continue-on-error: true
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &
+          for _ in $(seq 1 30); do curl -fs -o /dev/null http://127.0.0.1:8080/index.html && break; sleep 0.5; done
+          node "$FERRAMENTAS/acessibilidade.mjs" http://127.0.0.1:8080
+
+      - name: Segredos vazados (gitleaks)
+        id: segredos
+        continue-on-error: true
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+      - name: Guardar os relatórios (artefato "relatorios")
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relatorios
+          path: relatorios/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Resumo geral
+        if: ${{ !cancelled() }}
+        env:
+          HTML: ${{ steps.html.outcome }}
+          CSS: ${{ steps.css.outcome }}
+          LINKS: ${{ steps.links.outcome }}
+          ARQUIVOS: ${{ steps.arquivos.outcome }}
+          LIGHTHOUSE: ${{ steps.lighthouse.outcome }}
+          LIGHTHOUSE_PC: ${{ steps.lighthouse-pc.outcome }}
+          ACESSIBILIDADE: ${{ steps.acessibilidade.outcome }}
+          SEGREDOS: ${{ steps.segredos.outcome }}
+          SEGREDOS_CODIGO: ${{ steps.segredos.outputs.exit-code }}
+        run: |
+          avisos=0
+          linha() {
+            case "$2" in
+              success) r="✅ ok" ;;
+              failure) r="⚠️ tem aviso (veja os detalhes acima)"; avisos=$((avisos + 1)) ;;
+              skipped) r="⏭️ não rodou" ;;
+              *) r="❔ $2" ;;
+            esac
+            echo "| $1 | $r |" >> "$GITHUB_STEP_SUMMARY"
+          }
+          {
+            echo "## Resumo das verificações"
+            echo
+            echo "| Verificação | Resultado |"
+            echo "|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          linha "HTML sem erro (html-validate)" "$HTML"
+          linha "CSS sem erro (stylelint)" "$CSS"
+          linha "Links e âncoras internas (lychee)" "$LINKS"
+          linha "Arquivos faltando ou pesados" "$ARQUIVOS"
+          linha "Lighthouse no celular: metas de velocidade, acessibilidade e SEO" "$LIGHTHOUSE"
+          linha "Lighthouse no computador (informativo)" "$LIGHTHOUSE_PC"
+          linha "Acessibilidade e erros de JavaScript (axe-core)" "$ACESSIBILIDADE"
+          linha "Segredos vazados: senhas, tokens, chaves (gitleaks)" "$SEGREDOS"
+          {
+            echo
+            echo "Nada disso bloqueia o site: o GitHub Pages publica do mesmo jeito."
+            echo "⚠️ quer dizer \"vale corrigir quando der\". Os relatórios completos estão no artefato **relatorios**, no fim da página."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$avisos" -eq 0 ]; then
+            echo "::notice title=Verificações da LP::Tudo certo em todas as verificações."
+          else
+            echo "::notice title=Verificações da LP::$avisos verificação(ões) com aviso. O site continua publicando normalmente; veja o resumo abaixo."
+          fi
+          # Única exceção: segredo vazado (senha, token, chave) deixa a execução vermelha,
+          # pro GitHub mandar e-mail. Mesmo assim o site continua publicando.
+          if [ "$SEGREDOS_CODIGO" = "2" ]; then
+            echo "::error title=Segredo vazado::O gitleaks achou o que parece ser uma senha, token ou chave no código. Veja a tabela do gitleaks acima, troque essa chave no serviço de origem e apague do código."
+            exit 1
+          fi
