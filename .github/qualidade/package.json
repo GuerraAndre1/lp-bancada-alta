@@ -1,0 +1,15 @@
+{
+  "name": "lp-bancada-alta-verificacoes",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ferramentas das verificações automáticas da LP. Só rodam no GitHub Actions; o site não usa nada daqui.",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.18.0",
+    "html-validate": "11.30.0",
+    "playwright-core": "1.66.1",
+    "stylelint": "18.2.0",
+    "stylelint-config-recommended": "19.1.0"
+  }
+}
