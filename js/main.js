@@ -30,6 +30,7 @@
   $$("[data-checkout]").forEach(function (a) {
     if (checkout) { a.href = checkout; a.rel = "noopener"; }
     a.addEventListener("click", function () {
+      if (!checkout) return; // sem link de checkout o botão só desce até a oferta: não conta como início de compra
       if (window.fbq) window.fbq("track", "InitiateCheckout");
       if (window.gtag) window.gtag("event", "begin_checkout");
     });

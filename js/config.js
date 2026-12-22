@@ -14,7 +14,7 @@ window.LP = {
   contato: "ggcustomm@gmail.com",
 
   // Rastreamento para o tráfego pago (vazio = desligado)
-  metaPixel: "",   // ID do Pixel da Meta, só números
+  metaPixel: "1694095779074620",   // ID do Pixel da Meta, só números
   ga4: "",         // ID do Google Analytics, ex.: "G-ABC123"
 
   // Números do Case do zero à venda. Preencha depois de vender a máquina do case:
